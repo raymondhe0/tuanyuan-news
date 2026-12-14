@@ -7,6 +7,7 @@
 内容文件有任何一处不合格就整体不生成，退出码 1。
 """
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -34,6 +35,14 @@ LIMITS = {
     "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
     "judgment": 50, "glossary.def": 44,
 }
+
+
+def asset_version() -> str:
+    """样式和脚本内容的指纹，拼在网址后面。改了样式，读者的浏览器就不会继续用旧的缓存。"""
+    digest = hashlib.sha256()
+    for asset in sorted(STATIC.iterdir()):
+        digest.update(asset.read_bytes())
+    return digest.hexdigest()[:10]
 
 
 class ContentError(Exception):
@@ -273,7 +282,7 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 <meta property="og:site_name" content="{config.SITE_NAME}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/style.css">
+<link rel="stylesheet" href="{root}assets/style.css?v={asset_version()}">
 </head>
 <body>
 <div class="wrap">
@@ -292,7 +301,7 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 </footer>
 </div>
 <div id="tip" role="tooltip"></div>
-<script src="{root}assets/app.js"></script>
+<script src="{root}assets/app.js?v={asset_version()}"></script>
 </body>
 </html>
 '''

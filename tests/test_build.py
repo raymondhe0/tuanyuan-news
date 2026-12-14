@@ -117,6 +117,7 @@ def test_build_site(tmp_path, content, market):
     assert "第二期的标题" in home and 'href="2026/12/11/index.html">‹ 前一期' in home
     assert '<a href="index.html" aria-current="page">今日</a>' in home and 'aria-current' not in first
     assert "数据截至 2026-12-14 美股收盘" in home and 'property="og:title"' in home
+    assert f'assets/style.css?v={build.asset_version()}"' in home and len(build.asset_version()) == 10
     assert "回头看" in second and "利率收在 4.9%" in second and "回头看" not in first
     assert (out / "CNAME").read_text() == "news.tuanyuanmoney.com\n"
 

@@ -29,7 +29,7 @@ TERM = re.compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]|]+))?\]\]")
 
 # 每段文字的字数上限。写不下说明该删，不是该放宽。
 LIMITS = {
-    "headline": 48, "summary": 90, "mood_note": 70, "tile": 44, "story.title": 32, "story.what": 190,
+    "headline": 30, "summary": 90, "mood_note": 70, "tile": 44, "story.title": 32, "story.what": 190,
     "story.chain": 36, "story.extra": 120, "impact.point": 44, "long_view": 110, "movers_note": 40,
     "lesson.title": 26, "lesson.intro": 90, "lesson.more": 100, "lesson.takeaway": 34,
     "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
@@ -151,6 +151,11 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
         for j, extra in enumerate(items(story.get("extras", []), f"{where}.extras", 0, 2), 1):
             text(extra.get("label"), f"{where}.extras[{j}].label")
             text(extra.get("text"), f"{where}.extras[{j}].text", "story.extra")
+        if "chart" in story:
+            chart = story["chart"]
+            text(chart.get("label"), f"{where}.chart.label")
+            if chart.get("symbol") not in market["symbols"]:
+                errors.append(f"{where}.chart.symbol {chart.get('symbol')} 不在行情里")
         for j, source in enumerate(items(story.get("sources"), f"{where}.sources", 1, 4), 1):
             text(source.get("name"), f"{where}.sources[{j}].name")
             if not str(source.get("url", "")).startswith(("https://", "http://")):
@@ -237,6 +242,31 @@ def sparkline(values: list[float], width: int = 132, height: int = 40, pad: int 
             f'<polyline class="sp-line" points="{line}"/><circle class="sp-dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="2.6"/></svg>')
 
 
+def story_chart(chart: dict | None, market: dict) -> str:
+    """一件事配的走势图：某个品种近三个月的线，标出起点、终点和期间涨跌。"""
+    if not chart:
+        return ""
+    symbol = chart["symbol"]
+    values = market["symbols"][symbol]["spark"]
+    value_format = config.VALUE_FORMATS.get(symbol, "{:,.2f}")
+    width, height, pad_x, pad_top, pad_bottom = 360, 110, 6, 10, 8
+    low, high = min(values), max(values)
+    span = (high - low) or 1
+    points = [(pad_x + i * (width - 2 * pad_x) / (len(values) - 1),
+               pad_top + (height - pad_top - pad_bottom) * (1 - (v - low) / span)) for i, v in enumerate(values)]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    end_x, end_y = points[-1]
+    change = (values[-1] / values[0] - 1) * 100
+    return (f'<figure class="schart"><figcaption><b>{html.escape(chart["label"])}</b><span>近三个月 '
+            f'<span class="{direction(change)}">{format_pct(change)}</span></span></figcaption>'
+            f'<svg viewBox="0 0 {width} {height}" preserveAspectRatio="none" role="img" '
+            f'aria-label="{html.escape(chart["label"])}近三个月走势">'
+            f'<polygon class="sp-area" points="{pad_x},{height} {line} {width - pad_x},{height}"/>'
+            f'<polyline class="sp-line" points="{line}"/><circle class="sp-dot" cx="{end_x:.1f}" cy="{end_y:.1f}" r="3.2"/></svg>'
+            f'<div class="schart-ends"><span>三个月前 {value_format.format(values[0])}</span>'
+            f'<span>现在 <b>{value_format.format(values[-1])}</b></span></div></figure>')
+
+
 def mood(vix: float) -> tuple[str, float, list[float]]:
     """VIX → 心情名称、指针位置（百分比）、三个分界的位置。"""
     low, *cuts, high = config.MOOD_SCALE
@@ -264,7 +294,8 @@ def issue_path(day: str) -> str:
 
 # ── 页面 ──────────────────────────────────────────────────────────────
 
-def page(title: str, body: str, root: str, description: str, active: str = "", stamp: str = "") -> str:
+def page(title: str, body: str, root: str, description: str, active: str = "", stamp: str = "",
+         body_class: str = "") -> str:
     def nav(label: str, href: str, key: str) -> str:
         current = ' aria-current="page"' if key == active else ""
         return f'<a href="{root}{href}"{current}>{label}</a>'
@@ -284,7 +315,7 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/style.css?v={asset_version()}">
 </head>
-<body>
+<body class="{body_class}">
 <div class="wrap">
   <header class="top">
     <div class="top-row">
@@ -350,7 +381,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
       <div class="story-head"><span class="rank">{index}</span><div><h3>{r(story["title"])}</h3><div class="tags">{tags}</div></div></div>
       <div class="story-body">
         <div><p><span class="lab">发生了什么</span>{r(story["what"])}</p>{extras}</div>
-        <div><span class="lab">怎么传到股价</span><ol class="chain">{chain}</ol></div>
+        <div><span class="lab">怎么传到股价</span><ol class="chain">{chain}</ol>{story_chart(story.get("chart"), market)}</div>
       </div>
       <p class="src">来源：{sources}</p>
     </article>''')
@@ -431,7 +462,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
       <a href="#gist" class="on">一句话</a><a href="#numbers">体温表</a><a href="#stories">大事</a><a href="#you">对你</a><a href="#movers">谁涨谁跌</a><a href="#lesson">今日一课</a><a href="#next">日历</a><a href="#watch">清单</a>
     </nav>
     <div class="mode" role="group" aria-label="读法">
-      <button type="button" id="m-skim" aria-pressed="false">速读</button><button type="button" id="m-full" aria-pressed="true">完整</button>
+      <button type="button" id="m-skim" aria-pressed="true">速读</button><button type="button" id="m-full" aria-pressed="false">完整</button>
     </div>
   </div>
 </div>
@@ -483,10 +514,10 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 <section class="lesson" id="lesson">
   <p class="eyebrow">今日一课 · 第 {number} 课</p>
   <h2>{r(lesson["title"])}</h2>
-  <p>{r(lesson["intro"])}</p>
-  {figure}
-  {lesson_more}
-  <p class="takeaway">{r(lesson["takeaway"])}</p>
+  <div class="lesson-grid">
+    <div><p>{r(lesson["intro"])}</p>{lesson_more}<p class="takeaway">{r(lesson["takeaway"])}</p></div>
+    {figure}
+  </div>
 </section>
 
 <section id="next">
@@ -514,7 +545,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 </div>'''
     stamp = f'<p>数据截至 {day} 美股收盘，抓取于美东时间 {market["fetched_at"][:16].replace("T", " ")}。</p>'
     return page(f"{plain(content['headline'], market)} · {config.SITE_NAME}", body, root, plain(content["summary"], market),
-                "home" if root == "" else "", stamp)
+                "home" if root == "" else "", stamp, "skim")
 
 
 def list_page(title: str, intro: str, inner: str, root: str, active: str) -> str:

@@ -25,6 +25,7 @@ def _wrong_date(c): c["date"] = "2026-12-10"
 def _missing_tile(c): del c["tiles"]["GC=F"]
 def _no_judgment(c): c["judgments"]["new"] = []
 def _empty_text(c): c["lesson"]["takeaway"] = "  "
+def _bad_chart(c): c["stories"][0]["chart"]["symbol"] = "ZZZZ"
 def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
 
 
@@ -36,7 +37,7 @@ def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
     (_broken_marker, "写坏的"),
     (_term_without_def, "glossary 里没有它的解释"),
     (_unused_glossary, "正文没用到"),
-    (_long_headline, "headline：60 字，上限"),
+    (_long_headline, "headline：60 字，上限 30"),
     (_script_url, "必须是 http(s) 链接"),
     (_excluded_ticker, "清单不能有它"),
     (_wind_out_of_range, "wind 要是"),
@@ -46,6 +47,7 @@ def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
     (_no_judgment, "judgments.new：要 1–2 条"),
     (_empty_text, "lesson.takeaway：必须是非空文字"),
     (_bad_figure, "value 要在 0 和 of 之间"),
+    (_bad_chart, "chart.symbol ZZZZ 不在行情里"),
 ])
 def test_bad_content_is_caught(content, market, mutate, expected):
     mutate(content)
@@ -118,6 +120,7 @@ def test_build_site(tmp_path, content, market):
     assert '<a href="index.html" aria-current="page">今日</a>' in home and 'aria-current' not in first
     assert "数据截至 2026-12-14 美股收盘" in home and 'property="og:title"' in home
     assert f'assets/style.css?v={build.asset_version()}"' in home and len(build.asset_version()) == 10
+    assert first.count('<figure class="schart">') == 3 and '<body class="skim">' in home
     assert "回头看" in second and "利率收在 4.9%" in second and "回头看" not in first
     assert (out / "CNAME").read_text() == "news.tuanyuanmoney.com\n"
 

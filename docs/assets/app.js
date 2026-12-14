@@ -6,7 +6,8 @@
     try{localStorage.setItem('tyd-mode',s?'skim':'full')}catch(e){}}
   skim.addEventListener('click',function(){setMode(true)});
   full.addEventListener('click',function(){setMode(false)});
-  try{if(localStorage.getItem('tyd-mode')==='skim')setMode(true)}catch(e){}
+  // 默认速读；读者选过“完整”就记住
+  try{if(localStorage.getItem('tyd-mode')==='full')setMode(false)}catch(e){}
   }
 
   // 名词解释：从页面底部的名词表取定义

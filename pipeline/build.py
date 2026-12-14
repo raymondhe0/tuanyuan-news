@@ -335,10 +335,10 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
                              for source in story["sources"])
         stories.append(f'''<article class="story">
       <div class="story-head"><span class="rank">{index}</span><div><h3>{r(story["title"])}</h3><div class="tags">{tags}</div></div></div>
-      <p><span class="lab">发生了什么</span>{r(story["what"])}</p>
-      <span class="lab">怎么传到股价</span>
-      <ol class="chain">{chain}</ol>
-      {extras}
+      <div class="story-body">
+        <div><p><span class="lab">发生了什么</span>{r(story["what"])}</p>{extras}</div>
+        <div><span class="lab">怎么传到股价</span><ol class="chain">{chain}</ol></div>
+      </div>
       <p class="src">来源：{sources}</p>
     </article>''')
 

@@ -255,7 +255,7 @@ def issue_path(day: str) -> str:
 
 # ── 页面 ──────────────────────────────────────────────────────────────
 
-def page(title: str, body: str, root: str, description: str, active: str = "") -> str:
+def page(title: str, body: str, root: str, description: str, active: str = "", stamp: str = "") -> str:
     def nav(label: str, href: str, key: str) -> str:
         current = ' aria-current="page"' if key == active else ""
         return f'<a href="{root}{href}"{current}>{label}</a>'
@@ -267,6 +267,10 @@ def page(title: str, body: str, root: str, description: str, active: str = "") -
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(description)}">
+<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{html.escape(description)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{config.SITE_NAME}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/style.css">
@@ -283,7 +287,7 @@ def page(title: str, body: str, root: str, description: str, active: str = "") -
 {body}
 <div class="wrap">
 <footer>
-  <p>行情：Yahoo Finance、美国财政部。日历：Nasdaq。新闻来源见每条下方。</p>
+  {stamp}<p>行情：Yahoo Finance、美国财政部。日历：Nasdaq。新闻来源见每条下方。</p>
   <p>个人学习笔记，由 AI 整理，可能有错，不构成投资建议。</p>
 </footer>
 </div>
@@ -462,7 +466,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <div class="two">
     <div class="panel"><h3>11 个行业，当天涨跌</h3>{"".join(sectors)}</div>
     <div class="panel"><h3>大科技股</h3>
-      <table><thead><tr><th>公司</th><th>当天</th><th>一周</th><th>离高点</th></tr></thead><tbody>{stocks}</tbody></table>
+      <table><thead><tr><th>公司</th><th>当天</th><th>一周</th><th>离一年高点</th></tr></thead><tbody>{stocks}</tbody></table>
     </div>
   </div>
 </section>
@@ -499,7 +503,9 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
 </main>
 </div>'''
-    return page(f"{plain(content['headline'], market)} · {config.SITE_NAME}", body, root, plain(content["summary"], market))
+    stamp = f'<p>数据截至 {day} 美股收盘，抓取于美东时间 {market["fetched_at"][:16].replace("T", " ")}。</p>'
+    return page(f"{plain(content['headline'], market)} · {config.SITE_NAME}", body, root, plain(content["summary"], market),
+                "home" if root == "" else "", stamp)
 
 
 def list_page(title: str, intro: str, inner: str, root: str, active: str) -> str:

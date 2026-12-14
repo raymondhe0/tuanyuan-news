@@ -7,6 +7,7 @@
   --font-display:"Noto Serif SC","Songti SC","STSong",serif;
   --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
   --radius:14px;
+  --g1:#2fa672; --g2:#a5c45a; --g3:#eab040; --g4:#e2574a;
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -65,7 +66,7 @@ body.skim .more{display:none}
 .mood{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 12px}
 .mood-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--muted);margin-bottom:22px}
 .mood-head b{color:var(--ink);font-size:15px}
-.gauge{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--up) 0 var(--c1),color-mix(in srgb,var(--up) 45%,var(--amber)) var(--c1) var(--c2),var(--amber) var(--c2) var(--c3),var(--down) var(--c3) 100%)}
+.gauge{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--g1) 0 var(--c1),var(--g2) var(--c1) var(--c2),var(--g3) var(--c2) var(--c3),var(--g4) var(--c3) 100%)}
 .gauge i{position:absolute;top:-17px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 .gauge i::after{content:"";position:absolute;left:50%;top:17px;width:4px;height:16px;margin-left:-2px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--paper)}
 .gauge-lab{display:grid;font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
@@ -229,3 +230,34 @@ main.plain{max-width:760px}
   .lesson{padding:30px 34px}
   .lesson .calc{max-width:760px}
 }
+
+/* 手机：体温表两列，点得到的东西都够大 */
+@media (max-width:600px){
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:11px 12px;gap:6px}
+  .tile-top{flex-direction:column;gap:4px}
+  .tile-sub{display:none}
+  .tile-mid{flex-direction:column;align-items:stretch;gap:4px}
+  .tile-val{font-size:21px}
+  .spark{width:100%;height:30px}
+  .tile-cap{font-size:13px;line-height:1.5}
+  .site-nav a{padding:7px 11px}
+  .pager a,.pager span{padding:6px 12px}
+  .chips a{padding:7px 12px}
+  .mode button{padding:6px 12px}
+  .dateline{padding:8px 0}
+}
+
+/* 速读：只留结论。每件事留标题和落到价格上的那一步 */
+body.skim main{gap:30px}
+body.skim .tile-cap,body.skim .sec-sub,body.skim .src,body.skim .story-body>div:first-child,
+body.skim .story .lab,body.skim .chain li:not(:last-child),body.skim #movers,body.skim .lesson>p:not(.takeaway):not(.eyebrow),
+body.skim .calc,body.skim .cal p,body.skim .pc,body.skim .fine,body.skim #log,body.skim #glossary,body.skim .long{display:none}
+body.skim .story{padding:14px 16px}
+body.skim .story-head{margin-bottom:8px}
+body.skim .story-body{display:block}
+body.skim .chain{margin:0}
+body.skim .stories,body.skim .watch{gap:10px}
+body.skim .w h3{margin:0 0 4px}
+body.skim .w .see{margin:0}
+body.skim .cal li{padding:9px 16px}

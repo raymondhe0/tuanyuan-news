@@ -22,13 +22,19 @@
     tip.style.left=x+'px'; tip.style.top=(r.bottom+window.scrollY+8)+'px'; cur=el;
   }
   function hide(){tip.style.display='none';cur=null}
+  // 能悬停的设备（鼠标）悬停即显示；触屏只认点击。两种方式分开记，免得一次点按先开后关。
+  var canHover=window.matchMedia&&window.matchMedia('(hover: hover)').matches, pinned=false;
   document.querySelectorAll('.term').forEach(function(el){
     el.tabIndex=0; el.setAttribute('role','button');
-    el.addEventListener('click',function(e){e.stopPropagation();cur===el?hide():show(el)});
-    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();cur===el?hide():show(el)}if(e.key==='Escape')hide()});
-    el.addEventListener('mouseenter',function(){show(el)}); el.addEventListener('mouseleave',hide);
+    function toggle(e){e.stopPropagation();if(pinned&&cur===el){pinned=false;hide()}else{show(el);pinned=true}}
+    el.addEventListener('click',toggle);
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(e)}if(e.key==='Escape'){pinned=false;hide()}});
+    if(canHover){
+      el.addEventListener('mouseenter',function(){if(!pinned)show(el)});
+      el.addEventListener('mouseleave',function(){if(!pinned)hide()});
+    }
   });
-  document.addEventListener('click',hide);
+  document.addEventListener('click',function(){pinned=false;hide()});
 
   // 目录高亮当前这一节
   var links=[].slice.call(document.querySelectorAll('.chips a'));

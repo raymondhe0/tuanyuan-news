@@ -315,3 +315,12 @@ h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
 .fix summary b{margin-right:8px;color:var(--down)}
 .checked span{display:block;margin-top:3px;padding-left:1em;text-indent:-1em}
 .checked span::before{content:"· "}
+/* 表格再宽也只在卡片里横向滚动，不撑宽页面 */
+.hists{grid-template-columns:minmax(0,1fr)}
+.hist{min-width:0}
+@media (max-width:600px){
+  .hist{padding:14px 12px}
+  .hist table{font-size:13px}
+  .hist th,.hist td{padding:6px 4px}
+  .hist thead th{font-size:11.5px;min-width:0}
+}

@@ -1,0 +1,41 @@
+(function(){
+  // 速读 / 完整
+  var skim=document.getElementById('m-skim'), full=document.getElementById('m-full');
+  if(skim&&full){
+  function setMode(s){document.body.classList.toggle('skim',s);skim.setAttribute('aria-pressed',s);full.setAttribute('aria-pressed',!s);
+    try{localStorage.setItem('tyd-mode',s?'skim':'full')}catch(e){}}
+  skim.addEventListener('click',function(){setMode(true)});
+  full.addEventListener('click',function(){setMode(false)});
+  try{if(localStorage.getItem('tyd-mode')==='skim')setMode(true)}catch(e){}
+  }
+
+  // 名词解释：从页面底部的名词表取定义
+  var defs={};
+  document.querySelectorAll('.gloss div').forEach(function(d){defs[d.querySelector('dt').textContent]=d.querySelector('dd').textContent});
+  var tip=document.getElementById('tip'), cur=null;
+  function show(el){
+    var k=el.dataset.term; if(!defs[k])return;
+    tip.innerHTML='';var b=document.createElement('b');b.textContent=k;tip.appendChild(b);tip.appendChild(document.createTextNode(defs[k]));
+    tip.style.display='block';
+    var r=el.getBoundingClientRect(), w=tip.offsetWidth, x=r.left+window.scrollX+r.width/2-w/2;
+    x=Math.max(10,Math.min(x,document.documentElement.clientWidth-w-10));
+    tip.style.left=x+'px'; tip.style.top=(r.bottom+window.scrollY+8)+'px'; cur=el;
+  }
+  function hide(){tip.style.display='none';cur=null}
+  document.querySelectorAll('.term').forEach(function(el){
+    el.tabIndex=0; el.setAttribute('role','button');
+    el.addEventListener('click',function(e){e.stopPropagation();cur===el?hide():show(el)});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();cur===el?hide():show(el)}if(e.key==='Escape')hide()});
+    el.addEventListener('mouseenter',function(){show(el)}); el.addEventListener('mouseleave',hide);
+  });
+  document.addEventListener('click',hide);
+
+  // 目录高亮当前这一节
+  var links=[].slice.call(document.querySelectorAll('.chips a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      links.forEach(function(a){var on=a.getAttribute('href')==='#'+e.target.id;a.classList.toggle('on',on);
+        if(on&&a.scrollIntoView)a.parentNode.scrollTo({left:a.offsetLeft-60,behavior:'smooth'})})}})},{rootMargin:'-30% 0px -60% 0px'});
+    links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)});
+  }
+})();

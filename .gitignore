@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.DS_Store
+data/*/materials.md
+data/*/headlines.json
+trial_runs/

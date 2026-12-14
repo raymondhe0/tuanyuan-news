@@ -190,7 +190,7 @@ def test_build_site(tmp_path, content, market):
     assert "第 1 课 · 利率和物价" in first and "第 2 课 · 利率和物价" in second
     assert 'href="../../../2026/12/11/index.html#lesson">先读：为什么一加息' in second
     assert 'href="../../../2026/12/11/index.html#lesson">相关的课：' in second and 'href="#lesson">相关的课：' in first
-    assert '<div class="fix"><b>更正</b>' in first and '<div class="fix">' not in second
+    assert '<details class="fix"><summary><b>更正</b>这一期发布后改了 4 处' in first and 'class="fix"' not in second
     assert "<em>有更正</em>" in (out / "archive/index.html").read_text(encoding="utf-8")
     assert first.count('<div class="hist">') == 2 and "1950 年以来出现过 <b>463</b> 次" in first
     assert "由另一个不知道写作过程的会话逐条查了 62 处事实" in first

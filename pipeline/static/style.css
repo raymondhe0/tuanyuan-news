@@ -309,3 +309,8 @@ h2.stage{margin:30px 0 2px;font-size:20px;display:flex;align-items:baseline;gap:
 h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
 .syllabus li.todo>div{display:block;padding:12px 16px;opacity:.55}
 .syllabus li.todo b{font-weight:600}
+
+.fix summary{cursor:pointer;list-style-position:inside}
+.fix summary b{margin-right:8px;color:var(--down)}
+.checked span{display:block;margin-top:3px;padding-left:1em;text-indent:-1em}
+.checked span::before{content:"· "}

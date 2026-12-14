@@ -579,8 +579,8 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     quiet = content.get("quiet", False)
     quiet_box = '<div class="quiet"><b>平静的一天。</b>今天没有需要你知道的大事，下面是例行的数字。没事的日子，什么都不做通常就是对的。</div>' if quiet else ""
     corrections = content.get("corrections", [])
-    corrections_box = ('<div class="fix"><b>更正</b><ul>' + "".join(
-        f'<li><time>{html.escape(item["date"])}</time>{r(item["text"])}</li>' for item in corrections) + "</ul></div>") if corrections else ""
+    corrections_box = (f'<details class="fix"><summary><b>更正</b>这一期发布后改了 {len(corrections)} 处，点开看改了什么</summary><ul>' + "".join(
+        f'<li><time>{html.escape(item["date"])}</time>{r(item["text"])}</li>' for item in corrections) + "</ul></details>") if corrections else ""
 
     facts = {fact["id"]: fact for fact in market.get("history", [])}
     history = content.get("history")
@@ -594,7 +594,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
     check = content["verification"]
     who = "由另一个不知道写作过程的会话" if check["independent"] else "只由写的会话自己（没有独立核对）"
-    unconfirmed = ("没能确认的：" + "；".join(r(note) for note in check["unconfirmed"]) + "。") if check.get("unconfirmed") else ""
+    unconfirmed = ("没能确认的：" + "".join(f"<span>{r(note)}</span>" for note in check["unconfirmed"])) if check.get("unconfirmed") else ""
     verification_line = (f'<p class="checked"><b>发布前的核对：</b>{who}逐条查了 {check["checked"]} 处事实，'
                          f'改了 {check["fixed"]} 处。{unconfirmed}</p>')
 

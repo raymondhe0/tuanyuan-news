@@ -253,7 +253,7 @@ main.plain{max-width:760px}
 body.skim main{gap:30px}
 body.skim .tile-cap,body.skim .sec-sub,body.skim .src,body.skim .story-body>div:first-child,
 body.skim .story .lab,body.skim .chain li:not(:last-child),body.skim #movers,body.skim .lesson-grid p:not(.takeaway),
-body.skim .calc,body.skim .schart,body.skim .chips a[href="#movers"],body.skim .cal p,body.skim .pc,body.skim .fine,body.skim #log,body.skim #glossary,body.skim .long{display:none}
+body.skim .calc,body.skim .schart,body.skim .chips a[href="#movers"],body.skim .cal p,body.skim .pc,body.skim .fine,body.skim #log,body.skim .hist-table,body.skim .checked,body.skim #glossary,body.skim .long{display:none}
 body.skim .story{padding:14px 16px}
 body.skim .story-head{margin-bottom:8px}
 body.skim .story-body{display:block}
@@ -272,3 +272,40 @@ body.skim .cal li{padding:9px 16px}
 .schart-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 .schart-ends b{color:var(--ink)}
 .lesson-grid .calc{margin-bottom:0}
+
+/* 历史对照 */
+.hists{display:grid;gap:12px}
+.hist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.hist h3{margin:0 0 6px;font-size:16.5px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.hist h3 small{font-size:13px;font-weight:500;color:var(--muted)}
+.hist-line{margin:4px 0;font-size:15px}
+.hist-few{margin:6px 0 0;font-size:13.5px;color:var(--amber,#b7791f)}
+.hist-table{overflow-x:auto;margin-top:10px}
+.hist table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hist th,.hist td{padding:7px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+.hist thead th{border-top:0;font-size:12.5px;color:var(--muted);font-weight:500;white-space:normal;min-width:5.5em}
+.hist tbody th{text-align:left;font-weight:600}
+.hist td.up{color:var(--up)}.hist td.down{color:var(--down)}
+#history .long{margin-top:12px}
+@media (min-width:920px){.hists{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}}
+
+/* 平静的一天、更正、核对说明、漏发提示 */
+.quiet{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--soft,rgba(120,130,160,.12));font-size:15px}
+.fix{margin:0 0 16px;padding:12px 16px;border-radius:10px;border:1px solid var(--down);font-size:14.5px}
+.fix ul{margin:6px 0 0;padding:0;list-style:none}
+.fix li{margin:4px 0}
+.fix time{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+.checked{font-size:13px;color:var(--muted);margin:0;padding-top:14px;border-top:1px dashed var(--line)}
+.checked b{color:var(--ink)}
+#stale{background:var(--down);color:#fff;text-align:center;font-size:14px;padding:8px 14px}
+.tier{font-size:11px;margin-left:5px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.lesson-ref{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.archive em{font-style:normal;font-size:12px;margin-left:8px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+
+/* 课程大纲 */
+.progress{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.progress i{display:block;height:100%;background:var(--accent,#4f5bd5);border-radius:999px;min-width:6px}
+h2.stage{margin:30px 0 2px;font-size:20px;display:flex;align-items:baseline;gap:10px}
+h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
+.syllabus li.todo>div{display:block;padding:12px 16px;opacity:.55}
+.syllabus li.todo b{font-weight:600}

@@ -4108,6 +4108,118 @@
    }
   ]
  },
+ "history": [
+  {
+   "id": "spx_week",
+   "kind": "move",
+   "label": "标普 500：5 个交易日跌 3% 以上",
+   "now": -3.2,
+   "since": 1950,
+   "count": 463,
+   "per_year": 6.0,
+   "last": "2026-11-18",
+   "after": {
+    "m1": {
+     "n": 462,
+     "up_share": 65,
+     "median": 2.0
+    },
+    "y1": {
+     "n": 459,
+     "up_share": 73,
+     "median": 14.1
+    }
+   },
+   "usual": {
+    "m1": {
+     "n": 19333,
+     "up_share": 62,
+     "median": 1.1
+    },
+    "y1": {
+     "n": 19102,
+     "up_share": 75,
+     "median": 10.6
+    }
+   }
+  },
+  {
+   "id": "spx_drawdown",
+   "kind": "drawdown",
+   "label": "标普 500：离历史最高点跌 5% 以上",
+   "now": -9.6,
+   "since": 1950,
+   "count": 74,
+   "per_year": 1.0,
+   "last": "2026-03-18",
+   "deeper": {
+    "level": 10,
+    "count": 26
+   },
+   "after": {
+    "m1": {
+     "n": 74,
+     "up_share": 80,
+     "median": 2.4
+    },
+    "y1": {
+     "n": 73,
+     "up_share": 73,
+     "median": 8.7
+    }
+   },
+   "usual": {
+    "m1": {
+     "n": 19338,
+     "up_share": 62,
+     "median": 1.1
+    },
+    "y1": {
+     "n": 19107,
+     "up_share": 75,
+     "median": 10.7
+    }
+   }
+  },
+  {
+   "id": "ndx_drawdown",
+   "kind": "drawdown",
+   "label": "纳指 100：离历史最高点跌 15% 以上",
+   "now": -15.7,
+   "since": 1986,
+   "count": 15,
+   "per_year": 0.4,
+   "last": "2025-04-03",
+   "deeper": {
+    "level": 20,
+    "count": 8
+   },
+   "after": {
+    "m1": {
+     "n": 15,
+     "up_share": 80,
+     "median": 4.2
+    },
+    "y1": {
+     "n": 15,
+     "up_share": 87,
+     "median": 30.9
+    }
+   },
+   "usual": {
+    "m1": {
+     "n": 10295,
+     "up_share": 63,
+     "median": 1.6
+    },
+    "y1": {
+     "n": 10064,
+     "up_share": 82,
+     "median": 17.7
+    }
+   }
+  }
+ ],
  "calendar": [
   {
    "date": "2026-12-14",
@@ -4131,11 +4243,6 @@
      "eps_forecast": ""
     }
    ],
-   "econ": []
-  },
-  {
-   "date": "2026-12-16",
-   "earnings": [],
    "econ": [
     {
      "time_et": "08:30",
@@ -4182,33 +4289,8 @@
    ]
   },
   {
-   "date": "2026-12-17",
-   "earnings": [
-    {
-     "symbol": "MU",
-     "name": "Micron Technology, Inc.",
-     "time": "盘后",
-     "eps_forecast": "$38.01"
-    },
-    {
-     "symbol": "ACN",
-     "name": "Accenture plc",
-     "time": "盘前",
-     "eps_forecast": "$3.90"
-    },
-    {
-     "symbol": "CTAS",
-     "name": "Cintas Corporation",
-     "time": "盘前",
-     "eps_forecast": "$1.36"
-    },
-    {
-     "symbol": "NKE",
-     "name": "Nike, Inc.",
-     "time": "盘后",
-     "eps_forecast": "$0.36"
-    }
-   ],
+   "date": "2026-12-16",
+   "earnings": [],
    "econ": [
     {
      "time_et": "08:30",
@@ -4255,8 +4337,33 @@
    ]
   },
   {
-   "date": "2026-12-18",
-   "earnings": [],
+   "date": "2026-12-17",
+   "earnings": [
+    {
+     "symbol": "MU",
+     "name": "Micron Technology, Inc.",
+     "time": "盘后",
+     "eps_forecast": "$38.01"
+    },
+    {
+     "symbol": "ACN",
+     "name": "Accenture plc",
+     "time": "盘前",
+     "eps_forecast": "$3.90"
+    },
+    {
+     "symbol": "CTAS",
+     "name": "Cintas Corporation",
+     "time": "盘前",
+     "eps_forecast": "$1.36"
+    },
+    {
+     "symbol": "NKE",
+     "name": "Nike, Inc.",
+     "time": "盘后",
+     "eps_forecast": "$0.36"
+    }
+   ],
    "econ": [
     {
      "time_et": "07:00",
@@ -4299,6 +4406,19 @@
      "event": "BoJ Interest Rate Decision",
      "consensus": "1.50%",
      "previous": "1.25%"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "earnings": [],
+   "econ": [
+    {
+     "time_et": "10:00",
+     "country": "United States",
+     "event": "Michigan Consumer Sentiment",
+     "consensus": "55.7",
+     "previous": "55.7"
     }
    ]
   }

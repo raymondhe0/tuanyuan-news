@@ -58,6 +58,11 @@ NASDAQ_ECON = "https://api.nasdaq.com/api/calendar/economicevents?date={date}"
 TREASURY_CURVE = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
                   "{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
 CALENDAR_DAYS_AHEAD = 5
+# Nasdaq 的经济日历接口：问某一天，返回的是前一天的事件（2026-12-13 实测）。所以要某天的事件，得问后一天。
+# 财报日历没有这个问题。
+NASDAQ_ECON_QUERY_SHIFT_DAYS = 1
+# 自检用：这个数据固定在周四公布（weekday 3）。它要是落在别的日子，说明上面的偏移变了。
+ECON_WEEKDAY_ANCHOR = ("Initial Jobless Claims", 3)
 EARNINGS_MIN_MARKET_CAP = 50e9
 EARNINGS_MAX_PER_DAY = 6
 # 美国经济日历只留这些（按事件名里的关键词）
@@ -72,3 +77,49 @@ ECON_EXCLUDE = ("Speaks", "GDPNow")
 # 其他国家只留央行议息
 FOREIGN_KEYWORDS = ("Interest Rate Decision",)
 FOREIGN_COUNTRIES = ("Japan", "Euro Zone", "United Kingdom", "China")
+
+# ── 来源等级 ──────────────────────────────────────────────────────────
+# 原始文件：政府、央行、监管机构自己发布的东西。所有 .gov 域名也算。
+PRIMARY_DOMAINS = (
+    "federalreserve.gov", "bls.gov", "bea.gov", "treasury.gov", "sec.gov", "census.gov", "eia.gov",
+    "ecb.europa.eu", "bankofengland.co.uk", "boj.or.jp", "imf.org", "bis.org",
+)
+# 主流媒体：有自己的记者和更正制度。
+MAJOR_DOMAINS = (
+    "reuters.com", "apnews.com", "bloomberg.com", "wsj.com", "ft.com", "cnbc.com", "nytimes.com", "bbc.com",
+    "bbc.co.uk", "marketwatch.com", "barrons.com", "economist.com", "washingtonpost.com", "axios.com",
+    "theguardian.com", "nikkei.com", "finance.yahoo.com", "cnn.com", "npr.org", "politico.com", "theinformation.com",
+    "abcnews.go.com", "nbcnews.com", "cbsnews.com",
+)
+# 通讯社和电视网的稿子常被别的网站转载。来源写了 "agency" 且在这个名单里，就按主流媒体算；
+# 核对时要打开页面确认署名确实是它。
+WIRE_AGENCIES = ("美联社", "路透", "彭博", "ABC News")
+
+# ── 历史对照 ──────────────────────────────────────────────────────────
+# 代码、名称、从哪年算起、单日涨跌至少多少才算（%）、五个交易日涨跌至少多少才算（%）
+HISTORY_INDEXES = [
+    ("^GSPC", "标普 500", 1950, 1.5, 2.5),
+    ("^NDX", "纳指 100", 1986, 2.5, 4.0),
+]
+HISTORY_PREFIX = {"^GSPC": "spx", "^NDX": "ndx"}
+# 离历史最高点的跌幅分档（%）
+HISTORY_DRAWDOWN_LEVELS = (5, 10, 15, 20, 30, 40)
+# 之后多久：字段名、交易日数、叫法
+HISTORY_HORIZONS = (("m1", 21, "一个月后"), ("y1", 252, "一年后"))
+# 出现次数少于这个数，页面上提醒“次数太少”
+HISTORY_FEW = 10
+
+# ── 平静的一天 ────────────────────────────────────────────────────────
+# 内容文件写 "quiet": true 时，这些品种当天的涨跌（%）不能超过这里的数
+QUIET_MAX_MOVE = {"^GSPC": 0.75, "^NDX": 1.0}
+
+# ── 漏发提醒 ──────────────────────────────────────────────────────────
+# 从哪个交易日起要求每天都有一期（YYYY-MM-DD）。空着表示每日发布还没启用，不提醒。
+PUBLISH_SINCE = ""
+# 美股休市日。只列到 HOLIDAYS_THROUGH 这一年，过了要补。
+MARKET_HOLIDAYS = (
+    "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
+    "2027-09-06", "2027-11-25", "2027-12-24",
+)
+HOLIDAYS_THROUGH = 2027

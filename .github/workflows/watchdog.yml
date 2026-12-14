@@ -1,0 +1,60 @@
+# 漏发提醒：每个交易日晚上检查当天的简报出了没有。没出就在这个仓库开一个 issue，GitHub 会发邮件给仓库主人。
+name: watchdog
+on:
+  schedule:
+    - cron: "30 3 * * 2-6"   # UTC 03:30，周二到周六 = 美东前一天晚上 10:30（夏令时 11:30）
+  workflow_dispatch:
+    inputs:
+      now:
+        description: "测试用：当作现在的美东时间 YYYY-MM-DDTHH:MM"
+        required: false
+      since:
+        description: "测试用：从哪个交易日起要求每天都有"
+        required: false
+      dry_run:
+        description: "只打印结果，不开 issue"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: check
+        id: check
+        env:
+          NOW: ${{ inputs.now }}
+          SINCE: ${{ inputs.since }}
+        run: |
+          args=()
+          [ -n "$NOW" ] && args+=(--now "$NOW")
+          [ -n "$SINCE" ] && args+=(--since "$SINCE")
+          set +e
+          line=$(python3 -m pipeline.watchdog "${args[@]}")
+          code=$?
+          set -e
+          echo "$line"
+          echo "line=$line" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: open issue
+        if: steps.check.outputs.code != '0' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LINE: ${{ steps.check.outputs.line }}
+        run: |
+          if [ "${LINE#MISSING=}" != "$LINE" ]; then
+            title="简报没出：${LINE#MISSING=}"
+            body="最近一个交易日 ${LINE#MISSING=} 的简报到美东晚上还没有发布。可能的原因：电脑没开、Claude 桌面应用没开、数据源拿不到、内容没通过检查。"
+          else
+            title="漏发检查需要维护：$LINE"
+            body="pipeline/config.py 里的休市日表 MARKET_HOLIDAYS 已经过期，需要补上新一年的休市日，并更新 HOLIDAYS_THROUGH。"
+          fi
+          if [ -z "$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+          fi

@@ -26,6 +26,17 @@ def _missing_tile(c): del c["tiles"]["GC=F"]
 def _no_judgment(c): c["judgments"]["new"] = []
 def _empty_text(c): c["lesson"]["takeaway"] = "  "
 def _bad_chart(c): c["stories"][0]["chart"]["symbol"] = "ZZZZ"
+def _weak_sources(c): c["stories"][1]["sources"] = [{"name": "某博客", "url": "https://example-blog.com/a"}]
+def _bad_agency(c): c["stories"][1]["sources"][0]["agency"] = "某自媒体"
+def _unknown_lesson(c): c["lesson"]["id"] = "no-such-lesson"
+def _builds_on_untaught(c): c["lesson"]["builds_on"] = ["pe"]
+def _story_links_untaught_lesson(c): c["stories"][0]["lesson"] = "pe"
+def _unknown_fact(c): c["history"]["facts"] = ["spx_day"]
+def _digits_in_history_note(c): c["history"]["note"] = "之后一年有 73% 的时候上涨。"
+def _no_verification(c): del c["verification"]
+def _fixed_more_than_checked(c): c["verification"]["fixed"] = 999
+def _early_correction(c): c["corrections"][0]["date"] = "2026-12-01"
+def _quiet_on_a_big_day(c): c["quiet"] = True
 def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
 
 
@@ -48,6 +59,17 @@ def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
     (_empty_text, "lesson.takeaway：必须是非空文字"),
     (_bad_figure, "value 要在 0 和 of 之间"),
     (_bad_chart, "chart.symbol ZZZZ 不在行情里"),
+    (_weak_sources, "没有一个是原始文件或主流媒体"),
+    (_bad_agency, "agency 只能是"),
+    (_unknown_lesson, "不在课程大纲"),
+    (_builds_on_untaught, "builds_on 里的 pe 还没讲过"),
+    (_story_links_untaught_lesson, "lesson pe 还没讲过"),
+    (_unknown_fact, "spx_day 不在今天的历史对照里"),
+    (_digits_in_history_note, "history.note 里不能写数字"),
+    (_no_verification, "没有核对记录"),
+    (_fixed_more_than_checked, "fixed 不超过 checked"),
+    (_early_correction, "不能早于这一期的日期"),
+    (_quiet_on_a_big_day, "不能算平静的一天"),
 ])
 def test_bad_content_is_caught(content, market, mutate, expected):
     mutate(content)
@@ -59,6 +81,40 @@ def test_bad_verdict_is_caught(content, market):
     content["judgments"]["reviews"] = [{"id": "2026-12-04#1", "verdict": "差不多", "note": "利率没破 5%。"}]
     errors = build.validate(content, market, {"2026-12-04#1"})
     assert any("verdict 只能是" in error for error in errors), errors
+
+
+def test_lesson_cannot_be_taught_twice(content, market):
+    errors = build.validate(content, market, set(), {"rates-vs-growth": "2026-12-04"})
+    assert any("在 2026-12-04 已经讲过" in error for error in errors), errors
+
+
+@pytest.mark.parametrize("source, tier", [
+    ({"url": "https://www.federalreserve.gov/a"}, "primary"), ({"url": "https://www.bls.gov/a.pdf"}, "primary"),
+    ({"url": "https://example.com/ir", "primary": True}, "primary"), ({"url": "https://www.cnbc.com/a"}, "major"),
+    ({"url": "https://uk.finance.yahoo.com/a"}, "major"), ({"url": "https://adn.com/a", "agency": "美联社"}, "major"),
+    ({"url": "https://notreuters.com/a"}, "other"), ({"url": "https://reuters.com.evil.io/a"}, "other"),
+    ({"url": "https://cryptobriefing.com/a"}, "other"),
+])
+def test_source_tier(source, tier):
+    assert build.source_tier(source) == tier
+
+
+def _quiet_issue(content, market):
+    """把一期改成平静的一天：只留必须有的东西。"""
+    for symbol in ("^GSPC", "^NDX"):
+        market["symbols"][symbol]["d1"] = 0.1
+    for key in ("stories", "stories_title", "impact", "long_view", "history", "movers_note", "lesson", "watch", "tiles", "corrections"):
+        content.pop(key, None)
+    content.update(quiet=True, judgments={"new": [], "reviews": []}, glossary=[],
+                   calendar=[{"day": "周二", "when": "12/15 8:30", "title": "生产者物价", "why": "工厂出厂价。"}])
+    return content, market
+
+
+def test_quiet_day_needs_very_little(content, market):
+    content, market = _quiet_issue(content, market)
+    assert build.validate(content, market, set()) == []
+    market["symbols"]["^NDX"]["d1"] = -1.4
+    assert any("不能算平静的一天" in error for error in build.validate(content, market, set()))
 
 
 def test_tokens_come_from_market(market):
@@ -100,6 +156,9 @@ def _write_issue(root, content, market):
 def _second_issue(content, market):
     content["date"] = market["session_date"] = "2026-12-14"
     content["headline"] = "第二期的标题"
+    content["corrections"] = []
+    content["lesson"].update(id="policy-rate", title="第二课的标题", builds_on=["rates-vs-growth"])
+    content["stories"][0]["lesson"] = "rates-vs-growth"
     content["judgments"]["reviews"] = [{"id": "2026-12-11#1", "verdict": "对", "note": "利率收在 4.9%，没有回到 5%。"}]
     return content, market
 
@@ -126,12 +185,39 @@ def test_build_site(tmp_path, content, market):
 
     judgments = (out / "judgments/index.html").read_text(encoding="utf-8")
     assert "已有结论 1 条：对 1" in judgments and judgments.count("待检验") == 3
-    assert (out / "lessons/index.html").read_text(encoding="utf-8").count("<li>") == 2
+    lessons = (out / "lessons/index.html").read_text(encoding="utf-8")
+    assert lessons.count('<li class="done">') == 2 and lessons.count('<li class="todo">') == 43 and "已讲 2 课" in lessons
+    assert "第 1 课 · 利率和物价" in first and "第 2 课 · 利率和物价" in second
+    assert 'href="../../../2026/12/11/index.html#lesson">先读：为什么一加息' in second
+    assert 'href="../../../2026/12/11/index.html#lesson">相关的课：' in second and 'href="#lesson">相关的课：' in first
+    assert '<div class="fix"><b>更正</b>' in first and '<div class="fix">' not in second
+    assert "<em>有更正</em>" in (out / "archive/index.html").read_text(encoding="utf-8")
+    assert first.count('<div class="hist">') == 2 and "1950 年以来出现过 <b>463</b> 次" in first
+    assert "由另一个不知道写作过程的会话逐条查了 62 处事实" in first
+    assert first.count('<small class="tier">原始文件</small>') == 3
+    assert "data-latest" not in home  # 每日发布没启用时不提示漏发
     assert (out / "archive/index.html").read_text(encoding="utf-8").index("第二期的标题") > 0
     for page in out.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert "{{" not in text and "[[" not in text, page
         assert "GOOGL" not in text, page
+
+
+def test_quiet_day_page_and_stale_notice(tmp_path, content, market, monkeypatch):
+    import copy
+    _write_issue(tmp_path, copy.deepcopy(content), copy.deepcopy(market))
+    quiet, quiet_market = _quiet_issue(content, market)
+    quiet["date"] = quiet_market["session_date"] = "2026-12-14"
+    _write_issue(tmp_path, quiet, quiet_market)
+    monkeypatch.setattr(build.config, "PUBLISH_SINCE", "2026-12-14")
+    out = build.build(tmp_path, tmp_path / "docs")
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert "平静的一天。" in home and 'id="stories"' not in home and 'id="lesson"' not in home and 'id="watch"' not in home
+    assert 'href="#stories"' not in home and 'id="numbers"' in home and 'id="next"' in home
+    assert 'data-latest="2026-12-14"' in home and "2026-12-25" in home
+    assert "data-latest" not in (out / "2026/12/14/index.html").read_text(encoding="utf-8")
+    assert "<em>平静的一天</em>" in (out / "archive/index.html").read_text(encoding="utf-8")
+    assert "已讲 1 课" in (out / "lessons/index.html").read_text(encoding="utf-8")
 
 
 def test_review_cannot_point_at_its_own_issue(tmp_path, content, market):

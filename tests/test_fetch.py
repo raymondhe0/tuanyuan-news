@@ -92,6 +92,23 @@ def test_filter_earnings():
         {"symbol": "PLTR", "name": "Palantir", "time": "时间未公布", "eps_forecast": ""}]
 
 
+def test_calendar_date_problems_catch_a_shifted_calendar():
+    def day(when, events):
+        return {"date": when, "earnings": [], "econ": [{"event": event} for event in events]}
+    assert fetch.calendar_date_problems([day("2026-12-17", ["Initial Jobless Claims"]), day("2026-12-18", ["PPI"])]) == []
+    problems = fetch.calendar_date_problems([day("2026-12-18", ["Initial Jobless Claims"])])
+    assert len(problems) == 1 and "2026-12-18" in problems[0] and "周四" in problems[0]
+
+
+def test_materials_list_history_and_syllabus(market):
+    curriculum = {"stages": [{"name": "甲", "about": "", "lessons": [{"id": "a", "title": "课 A", "about": ""}, {"id": "b", "title": "课 B", "about": ""}]}]}
+    issues = [{"date": "2026-12-10", "headline": "旧标题", "lesson": {"id": "a", "title": "x"}, "judgments": {"new": [], "reviews": []}}]
+    text = fetch.write_materials(date(2026, 12, 11), market, [], market["calendar"], issues, [], curriculum)
+    assert "`spx_week` 标普 500：5 个交易日跌 3% 以上（这次 -3.2%）：1950 年以来 463 次" in text
+    assert "- `a` 课 A｜已讲（2026-12-10）" in text and "- `b` 课 B｜没讲" in text
+    assert "### 2026-12-15 周二" in text and "PPI｜预期 -0.2%" in text
+
+
 def test_upcoming_weekdays_skip_weekend():
     assert fetch.upcoming_weekdays(date(2026, 12, 11), 3) == [date(2026, 12, 14), date(2026, 12, 15), date(2026, 12, 16)]
 

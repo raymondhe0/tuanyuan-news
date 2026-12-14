@@ -1,0 +1,79 @@
+{
+  "stages": [
+    {
+      "name": "利率和物价",
+      "about": "所有资产价格的地基。先弄懂这一部分，后面的才讲得通。",
+      "lessons": [
+        {"id": "policy-rate", "title": "美联储的利率是什么，为什么它管着所有人", "about": "加息、降息到底动的是哪个数。"},
+        {"id": "inflation", "title": "通胀怎么量：CPI、PCE、PPI", "about": "几个物价指数各看什么，美联储盯哪个。"},
+        {"id": "rates-vs-growth", "title": "为什么一加息，科技股跌得比别人多", "about": "未来的钱折算到今天，利率越高越不值钱。"},
+        {"id": "bond-price-yield", "title": "国债利率和价格为什么反着走", "about": "利率涨，手里的旧债券就跌。"},
+        {"id": "ten-year", "title": "10 年期美债利率为什么是“定价的锚”", "about": "房贷、公司借钱、股票估值都看它。"},
+        {"id": "yield-curve", "title": "长短期利率倒挂是什么信号", "about": "短期利率比长期高，说明市场在担心什么。"},
+        {"id": "expectations", "title": "为什么好消息出来股市反而跌", "about": "价格反映的是“比预期好还是差”，不是好坏本身。"},
+        {"id": "dot-plot", "title": "点阵图、鹰派和鸽派", "about": "怎么读美联储对未来的表态。"},
+        {"id": "dollar", "title": "美元强弱对美股意味着什么", "about": "美元涨，跨国公司的海外收入缩水。"},
+        {"id": "oil", "title": "油价怎么传到物价和利率", "about": "从加油站到美联储的那条链。"}
+      ]
+    },
+    {
+      "name": "一家公司值多少钱",
+      "about": "股价不是凭空来的。这一部分讲市场怎么给公司标价。",
+      "lessons": [
+        {"id": "pe", "title": "市盈率：市场愿意为 1 块钱利润付多少", "about": "贵和便宜是相对利润说的。"},
+        {"id": "earnings-report", "title": "财报看哪三个数", "about": "收入、利润、对下一季的预告。"},
+        {"id": "guidance", "title": "为什么财报很好，股价却大跌", "about": "市场看的是公司对未来的说法。"},
+        {"id": "index-weight", "title": "为什么几家公司就能决定大盘涨跌", "about": "指数按市值加权，大公司说了算。"},
+        {"id": "margin", "title": "利润率：同样的收入，谁赚得多", "about": "软件公司和零售公司的差别。"},
+        {"id": "buyback", "title": "回购和分红：公司怎么把钱还给股东", "about": "两种方式，效果有什么不同。"},
+        {"id": "growth-value", "title": "成长股和价值股", "about": "一个赌未来，一个看现在。"},
+        {"id": "capex", "title": "AI 的钱从哪来、到哪去", "about": "谁在花钱建数据中心，谁在收这笔钱。"}
+      ]
+    },
+    {
+      "name": "市场是怎么动的",
+      "about": "学会分清哪些波动是正常的，哪些才值得在意。",
+      "lessons": [
+        {"id": "normal-moves", "title": "一天涨跌 1% 算大吗", "about": "用过去几十年的数字看什么叫正常。"},
+        {"id": "vix", "title": "恐慌指数 VIX 到底量的是什么", "about": "它是保险的价格，不是预测。"},
+        {"id": "drawdown", "title": "回调和熊市有多常见", "about": "跌 10%、20% 在历史上多久来一次。"},
+        {"id": "narrative", "title": "每天的涨跌都有原因吗", "about": "很多解释是事后配上去的。怎么分辨。"},
+        {"id": "priced-in", "title": "消息出来时，价格往往已经动过了", "about": "为什么看新闻买股票通常慢一步。"},
+        {"id": "sector-rotation", "title": "行业轮动：钱从哪流到哪", "about": "大盘没动，里面可能已经换了一轮。"},
+        {"id": "breadth", "title": "是多数股票在涨，还是少数几只", "about": "指数涨不等于大家都涨。"},
+        {"id": "stocks-bonds", "title": "为什么有时股票和债券一起跌", "about": "通胀高的时候，老办法会失灵。"},
+        {"id": "calendar-effects", "title": "“圣诞行情”这类规律靠得住吗", "about": "很多日历规律经不起检验。"},
+        {"id": "liquidity", "title": "流动性：市场上的钱是多是少", "about": "钱紧的时候，什么都跌。"}
+      ]
+    },
+    {
+      "name": "长期投资的常识",
+      "about": "比看懂新闻更重要的几件事。",
+      "lessons": [
+        {"id": "index-fund", "title": "为什么大多数人买指数就够了", "about": "多数专业选股的人长期也跑不赢指数。"},
+        {"id": "compounding", "title": "复利：时间才是主角", "about": "每年多 1% 和少 1%，三十年差多少。"},
+        {"id": "time-in-market", "title": "错过最好的那几天会怎样", "about": "最好的日子常常紧跟着最差的日子。"},
+        {"id": "lump-sum-dca", "title": "一次投入还是分批定投", "about": "两种做法各自的得失。"},
+        {"id": "diversification", "title": "分散：不把鸡蛋放一个篮子", "about": "分散买的是睡得着觉。"},
+        {"id": "overlap", "title": "标普 500 和 QQQ 重叠了多少", "about": "两只都买，不等于分散了。"},
+        {"id": "fees", "title": "费用：最确定的那部分收益", "about": "每年 1% 的费用长期吃掉多少。"},
+        {"id": "risk-tolerance", "title": "你能承受多大的下跌", "about": "先想清楚最坏的情况，再决定买多少。"},
+        {"id": "rebalancing", "title": "再平衡：涨多了卖一点", "about": "定期把比例调回原样。"},
+        {"id": "behavior", "title": "追涨杀跌：最贵的习惯", "about": "投资者自己拿到的回报常常低于基金本身。"},
+        {"id": "overfitting", "title": "回测很好看，不等于以后能赚钱", "about": "规则调得越细，越可能只是碰巧。"}
+      ]
+    },
+    {
+      "name": "怎么读财经新闻",
+      "about": "同一条消息，会读的人和不会读的人看到的不一样。",
+      "lessons": [
+        {"id": "source-grades", "title": "消息来源分几等", "about": "原始文件、主流媒体、转述，可信度不一样。"},
+        {"id": "single-source", "title": "“据知情人士”该信几分", "about": "单一来源的消息怎么对待。"},
+        {"id": "cause-or-coincidence", "title": "是因果，还是碰巧同时发生", "about": "两件事一起出现不代表一件导致另一件。"},
+        {"id": "survivorship", "title": "幸存者偏差", "about": "你只看到了成功的那些。"},
+        {"id": "base-rate", "title": "先问“通常会怎样”", "about": "判断之前先看历史上的一般情况。"},
+        {"id": "forecast-record", "title": "预测要留档对答案", "about": "不对答案的预测没有价值。"}
+      ]
+    }
+  ]
+}

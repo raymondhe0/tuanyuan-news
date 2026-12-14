@@ -36,10 +36,20 @@ python3 -m pipeline.build --check <交易日>
 python3 -m pipeline.build
 ```
 
-**第 6 步：自己再读一遍**
+内容文件里的 `verification` 这时先照格式填一个临时的数（比如 `"independent": false, "checked": 1, "fixed": 0`），让检查能通过，第 6 步再改成真实的。
 
-重读一遍 `content/<交易日>.json`，逐条核对：数字是否都有出处、有没有没证实却写成事实的话、有没有买卖建议、因果链外行能不能跟下来。
+**第 6 步：独立核对**
+
+写的人查不出自己的错。这一步要交给一个不知道你怎么写的核对员。
+
+1. 用 Agent 工具另开一个子代理（不要用 fork，它不能带着你的上下文）。给它的任务只有这些：读 `VERIFY.md`，按它核对 `content/<交易日>.json`，行情以 `data/<交易日>/market.json` 和 `materials.md` 为准，不许改文件，按 `VERIFY.md` 的格式交回列表。不要告诉它你是怎么选事、怎么查的。
+2. 它交回的每一条 `[必须改]`：先自己打开它给的出处确认，属实就改。`[建议改]` 能改的都改。`[没法确认]` 的：不重要的从正文删掉，要留的写进 `verification.unconfirmed`。
+3. 把 `verification` 改成真实的数：`independent` 为 `true`，`checked` 和 `fixed` 用核对员报的数和你实际改的数。
+4. 如果这个会话里没有 Agent 工具：自己按 `VERIFY.md` 从头逐条核对一遍，`independent` 写 `false`。
+5. 改完再跑一次 `python3 -m pipeline.build --check <交易日>` 和 `python3 -m pipeline.build`。
 
 **第 7 步：发布**
 
-发布还没启用（仓库还没有远端）。到这一步停下，报告今天写了哪三件事、留了哪些判断、有哪些数据没拿到。
+每日自动发布还没启用。到这一步停下，报告今天写了哪几件事（或者是平静的一天）、留了哪些判断、核对改了几处、有哪些没能确认、有哪些数据没拿到。
+
+启用发布时要做的（现在不做）：提交并推送 `content/`、`data/<交易日>/market.json` 和 `docs/`；把 `pipeline/config.py` 的 `PUBLISH_SINCE` 设成启用那天，漏发提醒才会开始工作。

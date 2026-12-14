@@ -28,10 +28,11 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import config
+from . import config, history
 
 ET = ZoneInfo("America/New_York")
 ROOT = Path(__file__).resolve().parent.parent
+WEEKDAYS = "一二三四五六日"
 USER_AGENT = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 MARKET_CLOSE = time(16, 10)  # 留 10 分钟让收盘价落定
@@ -71,6 +72,18 @@ def download_closes(symbols: list[str], attempts: int = 3) -> dict[str, list[tup
         if not wanted:
             break
     return closes
+
+
+def download_long_history(symbols: list[str]) -> dict[str, list[tuple[date, float]]]:
+    """能拿到的全部日线收盘价，给历史对照用。"""
+    import yfinance as yf
+
+    series = {}
+    for symbol in symbols:
+        closes = yf.download(symbol, period="max", interval="1d", auto_adjust=False, progress=False)["Close"]
+        closes = closes[symbol] if symbol in getattr(closes, "columns", []) else closes
+        series[symbol] = [(index.date(), float(value)) for index, value in closes.dropna().items()]
+    return series
 
 
 def completed_session(bars: list[tuple[date, float]], now_et: datetime) -> date:
@@ -218,18 +231,27 @@ def upcoming_weekdays(session: date, count: int) -> list[date]:
     return days
 
 
+def calendar_date_problems(calendar: list[dict]) -> list[str]:
+    """经济日历的日期对不对：拿一个固定在某个星期几公布的数据来对。"""
+    anchor, weekday = config.ECON_WEEKDAY_ANCHOR
+    wrong = [day["date"] for day in calendar
+             if any(anchor in row["event"] for row in day["econ"]) and date.fromisoformat(day["date"]).weekday() != weekday]
+    return [f"经济日历的日期可疑：{anchor} 落在了 {'、'.join(wrong)}（应该是周{WEEKDAYS[weekday]}），日历里的日期都要另外核实"] if wrong else []
+
+
 def fetch_calendar(session: date) -> tuple[list[dict], list[str]]:
     calendar, missing = [], []
     for day in upcoming_weekdays(session, config.CALENDAR_DAYS_AHEAD):
         entry = {"date": day.isoformat(), "earnings": [], "econ": []}
-        for key, url, picker in (("earnings", config.NASDAQ_EARNINGS, filter_earnings),
-                                 ("econ", config.NASDAQ_ECON, filter_econ)):
+        for key, url, picker, shift in (("earnings", config.NASDAQ_EARNINGS, filter_earnings, 0),
+                                        ("econ", config.NASDAQ_ECON, filter_econ, config.NASDAQ_ECON_QUERY_SHIFT_DAYS)):
             try:
-                data = json.loads(http_get(url.format(date=day.isoformat())))["data"]
+                data = json.loads(http_get(url.format(date=(day + timedelta(days=shift)).isoformat())))["data"]
                 entry[key] = picker(data.get("rows") or [])
             except Exception as error:
                 missing.append(f"日历 {key} {day}：{type(error).__name__}")
         calendar.append(entry)
+    missing += calendar_date_problems(calendar)
     return calendar, missing
 
 
@@ -241,6 +263,10 @@ def previous_issues(session: date) -> list[dict]:
         if path.stem < session.isoformat():
             issues.append(json.loads(path.read_text(encoding="utf-8")))
     return issues
+
+
+def load_curriculum() -> dict:
+    return json.loads((ROOT / "curriculum.json").read_text(encoding="utf-8"))
 
 
 def open_judgments(issues: list[dict]) -> list[dict]:
@@ -258,15 +284,44 @@ def open_judgments(issues: list[dict]) -> list[dict]:
 
 # ── 写材料 ────────────────────────────────────────────────────────────
 
-WEEKDAYS = "一二三四五六日"
 
 
 def signed(value: float | None) -> str:
     return "—" if value is None else f"{value:+.2f}%"
 
 
+def stats_text(stats: dict | None) -> str:
+    return "数据不够" if stats is None else f"{stats['up_share']}% 的时候上涨，通常 {stats['median']:+.1f}%（{stats['n']} 次）"
+
+
+def history_lines(facts: list[dict]) -> list[str]:
+    out = ["", "## 历史对照（脚本用长期日线算的，只看指数价格，不含分红）",
+           "想用哪条，就把它的编号写进内容文件的 `history.facts`，页面会自动画出数字。你只写一句不带数字的读法。"]
+    if not facts:
+        return out + ["- 今天的涨跌不算大，没有够得上条件的对照。不用写 `history`。"]
+    for fact in facts:
+        out.append(f"- `{fact['id']}` {fact['label']}（这次 {fact['now']:+.1f}%）：{fact['since']} 年以来 {fact['count']} 次，"
+                   f"平均一年 {fact['per_year']} 次，上一次 {fact['last'] or '没有'}。")
+        if fact.get("deeper"):
+            out.append(f"  - 其中 {fact['deeper']['count']} 次继续跌到 {fact['deeper']['level']}% 以上。")
+        for key, _, label in config.HISTORY_HORIZONS:
+            out.append(f"  - {label}：这种情况之后 {stats_text(fact['after'][key])}；平时任意一天 {stats_text(fact['usual'][key])}")
+    return out
+
+
+def curriculum_lines(curriculum: dict, issues: list[dict]) -> list[str]:
+    taught = {issue["lesson"]["id"]: issue["date"] for issue in issues if issue.get("lesson")}
+    out = ["", "### 课程大纲（`lesson.id` 从没讲过的里面选；优先选靠前的阶段，并且要和今天的新闻有关）"]
+    for stage in curriculum["stages"]:
+        out.append(f"**{stage['name']}**")
+        for lesson in stage["lessons"]:
+            mark = f"已讲（{taught[lesson['id']]}）" if lesson["id"] in taught else "没讲"
+            out.append(f"- `{lesson['id']}` {lesson['title']}｜{mark}")
+    return out
+
+
 def write_materials(session: date, market: dict, headlines: list[dict], calendar: list[dict],
-                    issues: list[dict], missing: list[str]) -> str:
+                    issues: list[dict], missing: list[str], curriculum: dict) -> str:
     names = {symbol: name for symbol, name, *_ in config.TILES}
     names[config.MOOD_SYMBOL] = "VIX 恐慌指数"
     for group in (config.SECTORS, config.STOCKS, config.EXTRA):
@@ -290,6 +345,8 @@ def write_materials(session: date, market: dict, headlines: list[dict], calendar
     if market.get("treasury"):
         out += ["", "### 国债利率（财政部）"]
         out += [f"- {row['date']}：2 年 {row['y2']}%，10 年 {row['y10']}%" for row in market["treasury"]["rows"]]
+
+    out += history_lines(market.get("history", []))
 
     out += ["", f"## 新闻头条（{len(headlines)} 条，上一个交易日收盘之后发布的）",
             "只有标题和摘要。选出最重要的两三件事后，要联网查细节和原始出处。"]
@@ -318,13 +375,13 @@ def write_materials(session: date, market: dict, headlines: list[dict], calendar
     out += ["", "## 之前各期"]
     if issues:
         last = issues[-1]
-        out += [f"上一期（{last['date']}）的标题：{last['headline']}", "", "### 已经讲过的课（不要重复）"]
-        out += [f"- {issue['date']}：{issue['lesson']['title']}" for issue in issues]
+        out += [f"上一期（{last['date']}）的标题：{last['headline']}"]
         pending = open_judgments(issues)
         out += ["", "### 还没对答案的判断（到期的要在本期给结论）"]
         out += [f"- `{item['id']}` {item['text']}" for item in pending] or ["- （没有）"]
     else:
         out.append("这是第一期。")
+    out += curriculum_lines(curriculum, issues)
     return "\n".join(out) + "\n"
 
 
@@ -368,6 +425,12 @@ def main() -> int:
         treasury = None
         missing.append(f"国债利率（财政部）：{type(error).__name__}")
 
+    try:
+        facts = history.build_facts(download_long_history([symbol for symbol, *_ in config.HISTORY_INDEXES]), session)
+    except Exception as error:
+        facts = []
+        missing.append(f"历史对照：{type(error).__name__}")
+
     since = datetime.combine(previous_session, time(16, 0), tzinfo=ET)
     headlines, feed_missing = fetch_headlines(since)
     calendar, calendar_missing = fetch_calendar(session)
@@ -375,14 +438,14 @@ def main() -> int:
 
     market = {"session_date": session.isoformat(), "previous_session": previous_session.isoformat(),
               "fetched_at": now_et.isoformat(timespec="minutes"), "symbols": symbols, "treasury": treasury,
-              "calendar": calendar, "missing": missing}
+              "history": facts, "calendar": calendar, "missing": missing}
     out_dir = ROOT / "data" / session.isoformat()
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "market.json").write_text(json.dumps(market, ensure_ascii=False, indent=1), encoding="utf-8")
     (out_dir / "headlines.json").write_text(json.dumps(headlines, ensure_ascii=False, indent=1), encoding="utf-8")
     issues = previous_issues(session)
     (out_dir / "materials.md").write_text(
-        write_materials(session, market, headlines, calendar, issues, missing), encoding="utf-8")
+        write_materials(session, market, headlines, calendar, issues, missing, load_curriculum()), encoding="utf-8")
 
     already = (ROOT / "content" / f"{session.isoformat()}.json").exists()
     print(f"行情 {len(symbols)} 个，头条 {len(headlines)} 条，缺失 {len(missing)} 项")

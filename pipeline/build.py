@@ -15,6 +15,7 @@ import shutil
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 from . import config
 
@@ -33,8 +34,28 @@ LIMITS = {
     "story.chain": 36, "story.extra": 120, "impact.point": 44, "long_view": 110, "movers_note": 40,
     "lesson.title": 26, "lesson.intro": 90, "lesson.more": 100, "lesson.takeaway": 34,
     "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
-    "judgment": 50, "glossary.def": 44,
+    "judgment": 50, "glossary.def": 44, "history.note": 70, "correction": 140, "unconfirmed": 80,
 }
+
+
+def load_curriculum() -> dict:
+    return json.loads((ROOT / "curriculum.json").read_text(encoding="utf-8"))
+
+
+def curriculum_lessons(curriculum: dict) -> dict[str, dict]:
+    return {lesson["id"]: {**lesson, "stage": stage["name"]} for stage in curriculum["stages"] for lesson in stage["lessons"]}
+
+
+def source_tier(source: dict) -> str:
+    """来源等级：primary 原始文件 / major 主流媒体 / other 其他。"""
+    host = (urlparse(str(source.get("url", ""))).hostname or "").lower().removeprefix("www.")
+
+    def matches(domains) -> bool:
+        return any(host == domain or host.endswith("." + domain) for domain in domains)
+
+    if source.get("primary") is True or host.endswith(".gov") or matches(config.PRIMARY_DOMAINS):
+        return "primary"
+    return "major" if matches(config.MAJOR_DOMAINS) or source.get("agency") in config.WIRE_AGENCIES else "other"
 
 
 def asset_version() -> str:
@@ -101,9 +122,20 @@ def plain(text: str, market: dict) -> str:
 
 # ── 检查内容文件 ──────────────────────────────────────────────────────
 
-def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str]:
+def validate(content: dict, market: dict, known_judgments: set[str], taught: dict[str, str] | None = None,
+             lessons: dict[str, dict] | None = None) -> list[str]:
+    """taught: 更早各期讲过的课（编号 → 日期）。lessons: 课程大纲（编号 → 课）。"""
     errors: list[str] = []
     terms_used: set[str] = set()
+    taught = taught or {}
+    lessons = curriculum_lessons(load_curriculum()) if lessons is None else lessons
+    quiet = content.get("quiet", False)
+    if quiet not in (True, False):
+        errors.append("quiet 只能是 true 或 false")
+    if quiet is True:
+        for symbol, limit in config.QUIET_MAX_MOVE.items():
+            if abs(market["symbols"][symbol]["d1"]) > limit:
+                errors.append(f"quiet：{symbol} 当天动了 {market['symbols'][symbol]['d1']:+.2f}%，超过 {limit}%，不能算平静的一天")
 
     def text(value, where: str, limit_key: str | None = None):
         if not isinstance(value, str) or not value.strip():
@@ -136,9 +168,10 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
 
     tiles = content.get("tiles", {})
     for symbol, name, *_ in config.TILES:
-        text(tiles.get(symbol), f"tiles[{symbol}]（{name}）", "tile")
+        if not quiet or symbol in tiles:
+            text(tiles.get(symbol), f"tiles[{symbol}]（{name}）", "tile")
 
-    for i, story in enumerate(items(content.get("stories"), "stories", 1, 3), 1):
+    for i, story in enumerate(items(content.get("stories", [] if quiet else None), "stories", 0 if quiet else 1, 1 if quiet else 3), 1):
         where = f"stories[{i}]"
         text(story.get("title"), f"{where}.title", "story.title")
         text(story.get("what"), f"{where}.what", "story.what")
@@ -160,8 +193,15 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
             text(source.get("name"), f"{where}.sources[{j}].name")
             if not str(source.get("url", "")).startswith(("https://", "http://")):
                 errors.append(f"{where}.sources[{j}].url 必须是 http(s) 链接")
+            if "agency" in source and source["agency"] not in config.WIRE_AGENCIES:
+                errors.append(f"{where}.sources[{j}].agency 只能是 {config.WIRE_AGENCIES}")
+        if isinstance(story.get("sources"), list) and all(source_tier(source) == "other" for source in story["sources"]):
+            errors.append(f"{where}.sources：没有一个是原始文件或主流媒体。换更可靠的出处；找不到，这件事就不该写")
+        if "lesson" in story and story["lesson"] not in taught and story["lesson"] != content.get("lesson", {}).get("id"):
+            errors.append(f"{where}.lesson {story['lesson']} 还没讲过，不能链接过去")
 
-    for i, block in enumerate(items(content.get("impact"), "impact", 2, 2), 1):
+    skip_impact = quiet and "impact" not in content
+    for i, block in enumerate(items([] if skip_impact else content.get("impact"), "impact", 0 if skip_impact else 2, 2), 1):
         text(block.get("name"), f"impact[{i}].name")
         if block.get("wind") not in range(-3, 4):
             errors.append(f"impact[{i}].wind 要是 −3 到 3 的整数（负数逆风，正数顺风）")
@@ -169,13 +209,36 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
             text(point, f"impact[{i}].points[{j}]", "impact.point")
         for j, point in enumerate(items(block.get("more", []), f"impact[{i}].more", 0, 1), 1):
             text(point, f"impact[{i}].more[{j}]", "impact.point")
-    text(content.get("long_view"), "long_view", "long_view")
-    text(content.get("movers_note"), "movers_note", "movers_note")
+    if not quiet or "long_view" in content:
+        text(content.get("long_view"), "long_view", "long_view")
+    if not quiet or "movers_note" in content:
+        text(content.get("movers_note"), "movers_note", "movers_note")
+
+    if "history" in content:
+        history = content["history"]
+        available = {fact["id"] for fact in market.get("history", [])}
+        for fact_id in items(history.get("facts"), "history.facts", 1, 2):
+            if fact_id not in available:
+                errors.append(f"history.facts 里的 {fact_id} 不在今天的历史对照里（可用：{sorted(available) or '没有'}）")
+        text(history.get("note"), "history.note", "history.note")
+        if isinstance(history.get("note"), str) and re.search(r"\d", history["note"]):
+            errors.append("history.note 里不能写数字，数字由脚本画在表里")
 
     lesson = content.get("lesson", {})
-    text(lesson.get("title"), "lesson.title", "lesson.title")
-    text(lesson.get("intro"), "lesson.intro", "lesson.intro")
-    text(lesson.get("takeaway"), "lesson.takeaway", "lesson.takeaway")
+    if quiet and "lesson" not in content:
+        lesson = None
+    if lesson is not None:
+        text(lesson.get("title"), "lesson.title", "lesson.title")
+        text(lesson.get("intro"), "lesson.intro", "lesson.intro")
+        text(lesson.get("takeaway"), "lesson.takeaway", "lesson.takeaway")
+        if lesson.get("id") not in lessons:
+            errors.append(f"lesson.id {lesson.get('id')} 不在课程大纲 curriculum.json 里")
+        elif lesson["id"] in taught:
+            errors.append(f"lesson.id {lesson['id']} 在 {taught[lesson['id']]} 已经讲过")
+        for earlier in lesson.get("builds_on", []):
+            if earlier not in taught:
+                errors.append(f"lesson.builds_on 里的 {earlier} 还没讲过")
+    lesson = lesson or {}
     if "more" in lesson:
         text(lesson["more"], "lesson.more", "lesson.more")
     for i, group in enumerate(items(lesson.get("figure", []), "lesson.figure", 0, 2), 1):
@@ -193,7 +256,7 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
         text(event.get("title"), f"calendar[{i}].title", "calendar.title")
         text(event.get("why"), f"calendar[{i}].why", "calendar.why")
 
-    for i, item in enumerate(items(content.get("watch"), "watch", 1, 3), 1):
+    for i, item in enumerate(items(content.get("watch", [] if quiet else None), "watch", 0 if quiet else 1, 3), 1):
         text(item.get("title"), f"watch[{i}].title", "watch.title")
         text(item.get("pro"), f"watch[{i}].pro", "watch.side")
         text(item.get("con"), f"watch[{i}].con", "watch.side")
@@ -204,7 +267,7 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
                 errors.append(f"watch[{i}] 里出现了 {ticker}，清单不能有它")
 
     judgments = content.get("judgments", {})
-    for i, judgment in enumerate(items(judgments.get("new"), "judgments.new", 1, 2), 1):
+    for i, judgment in enumerate(items(judgments.get("new"), "judgments.new", 0 if quiet else 1, 2), 1):
         text(judgment.get("text"), f"judgments.new[{i}].text", "judgment")
     for i, review in enumerate(judgments.get("reviews", []), 1):
         if review.get("id") not in known_judgments:
@@ -225,6 +288,26 @@ def validate(content: dict, market: dict, known_judgments: set[str]) -> list[str
 
     for i, note in enumerate(content.get("missing", []), 1):
         text(note, f"missing[{i}]")
+
+    for i, correction in enumerate(content.get("corrections", []), 1):
+        text(correction.get("text"), f"corrections[{i}].text", "correction")
+        try:
+            if date.fromisoformat(str(correction.get("date"))) < date.fromisoformat(str(content.get("date"))):
+                errors.append(f"corrections[{i}].date 不能早于这一期的日期")
+        except ValueError:
+            errors.append(f"corrections[{i}].date 要写成 YYYY-MM-DD")
+
+    check = content.get("verification")
+    if not isinstance(check, dict):
+        errors.append("verification：没有核对记录。先按 VERIFY.md 做独立核对，再把结果记在这里")
+    else:
+        if check.get("independent") not in (True, False):
+            errors.append("verification.independent 只能是 true（另一个会话核对的）或 false（只有自己核对）")
+        checked, fixed = check.get("checked"), check.get("fixed")
+        if not (isinstance(checked, int) and isinstance(fixed, int) and 0 <= fixed <= checked and checked > 0):
+            errors.append("verification 的 checked、fixed 要是整数，checked 大于 0，fixed 不超过 checked")
+        for i, note in enumerate(items(check.get("unconfirmed", []), "verification.unconfirmed", 0, 5), 1):
+            text(note, f"verification.unconfirmed[{i}]", "unconfirmed")
     return errors
 
 
@@ -267,6 +350,36 @@ def story_chart(chart: dict | None, market: dict) -> str:
             f'<span>现在 <b>{value_format.format(values[-1])}</b></span></div></figure>')
 
 
+def history_card(fact: dict) -> str:
+    """一条历史对照。所有数字都来自 market.json，不经过写作的人。"""
+    def cell(stats: dict | None) -> str:
+        if stats is None:
+            return "<td>数据不够</td><td>数据不够</td>"
+        return f'<td>{stats["up_share"]}%</td><td class="{direction(stats["median"])}">{format_pct(stats["median"])}</td>'
+
+    heads = "".join(f"<th>{label}上涨的比例</th><th>{label}通常涨跌</th>" for _, _, label in config.HISTORY_HORIZONS)
+    after = "".join(cell(fact["after"][key]) for key, _, _ in config.HISTORY_HORIZONS)
+    usual = "".join(cell(fact["usual"][key]) for key, _, _ in config.HISTORY_HORIZONS)
+    last = ""
+    if fact["last"]:
+        last_day = date.fromisoformat(fact["last"])
+        last = f"上一次是 {last_day.year} 年 {last_day.month} 月。"
+    deeper = ""
+    if fact.get("deeper"):
+        deeper = (f'<p class="hist-line">这 {fact["count"]} 次里，有 <b>{fact["deeper"]["count"]}</b> 次继续跌到 '
+                  f'{fact["deeper"]["level"]}% 以上，其余的没跌到那么深就回到了新高。</p>')
+    few = '<p class="hist-few">次数太少，只能当参考，不能当规律。</p>' if fact["count"] < config.HISTORY_FEW else ""
+    return f'''<div class="hist">
+      <h3>{html.escape(fact["label"])}<small>这次 {format_pct(fact["now"])}</small></h3>
+      <p class="hist-line">{fact["since"]} 年以来出现过 <b>{fact["count"]}</b> 次，平均一年 {fact["per_year"]:g} 次。{last}</p>
+      {deeper}{few}
+      <div class="hist-table more"><table><thead><tr><th></th>{heads}</tr></thead><tbody>
+        <tr><th>这种情况之后</th>{after}</tr>
+        <tr><th>平时任意一天</th>{usual}</tr>
+      </tbody></table></div>
+    </div>'''
+
+
 def mood(vix: float) -> tuple[str, float, list[float]]:
     """VIX → 心情名称、指针位置（百分比）、三个分界的位置。"""
     low, *cuts, high = config.MOOD_SCALE
@@ -295,7 +408,10 @@ def issue_path(day: str) -> str:
 # ── 页面 ──────────────────────────────────────────────────────────────
 
 def page(title: str, body: str, root: str, description: str, active: str = "", stamp: str = "",
-         body_class: str = "") -> str:
+         body_class: str = "", latest: str = "") -> str:
+    """latest: 首页填最新一期的日期。每日发布启用后，页面脚本用它提示“之后的还没出”。"""
+    stale = (f' data-latest="{latest}" data-holidays="{",".join(config.MARKET_HOLIDAYS)}"'
+             if latest and config.PUBLISH_SINCE else "")
     def nav(label: str, href: str, key: str) -> str:
         current = ' aria-current="page"' if key == active else ""
         return f'<a href="{root}{href}"{current}>{label}</a>'
@@ -315,7 +431,8 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{root}assets/style.css?v={asset_version()}">
 </head>
-<body class="{body_class}">
+<body class="{body_class}"{stale}>
+<div id="stale" hidden></div>
 <div class="wrap">
   <header class="top">
     <div class="top-row">
@@ -339,7 +456,8 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 
 
 def render_issue(content: dict, market: dict, number: int, root: str, previous: str | None, following: str | None,
-                 reviews_by_id: dict[str, dict]) -> str:
+                 reviews_by_id: dict[str, dict], taught: dict[str, dict], is_home: bool = False) -> str:
+    """taught: 全站讲过的课，编号 → {"date", "title", "number"}。"""
     def r(text: str) -> str:
         return rich(text, market)
 
@@ -367,27 +485,35 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
             f'<article class="tile"><div class="tile-top"><div><h3>{name}</h3><p class="tile-sub">{sub}</p></div>'
             f'<span class="chg {direction(change)}">{change_text}</span></div>'
             f'<div class="tile-mid"><span class="tile-val">{value_format.format(data["last"])}</span>{sparkline(data["spark"])}</div>'
-            f'<p class="tile-cap">{r(content["tiles"][symbol])}</p></article>')
+            + (f'<p class="tile-cap">{r(content["tiles"][symbol])}</p>' if symbol in content.get("tiles", {}) else "")
+            + "</article>")
 
     stories = []
-    for index, story in enumerate(content["stories"], 1):
+    def lesson_link(lesson_id: str, label: str) -> str:
+        there = taught[lesson_id]
+        href = "#lesson" if there["date"] == day else f'{root}{issue_path(there["date"])}index.html#lesson'
+        return f'<a class="lesson-ref" href="{href}">{label}：{html.escape(there["title"])}</a>'
+
+    tier_marks = {"primary": '<small class="tier">原始文件</small>', "major": "", "other": ""}
+    for index, story in enumerate(content.get("stories", []), 1):
         tags = "".join(f'<span class="tag {tag.get("kind", "topic")}">{html.escape(tag["text"])}</span>' for tag in story["tags"])
         chain = "".join(f"<li>{r(step)}</li>" for step in story["chain"])
         extras = "".join(f'<p class="more"><span class="lab">{html.escape(extra["label"])}</span>{r(extra["text"])}</p>'
                          for extra in story.get("extras", []))
         sources = " · ".join(f'<a href="{html.escape(source["url"])}" rel="noopener">{html.escape(source["name"])}</a>'
-                             for source in story["sources"])
+                             f'{tier_marks[source_tier(source)]}' for source in story["sources"])
+        related = f'<p class="more">{lesson_link(story["lesson"], "相关的课")}</p>' if story.get("lesson") else ""
         stories.append(f'''<article class="story">
       <div class="story-head"><span class="rank">{index}</span><div><h3>{r(story["title"])}</h3><div class="tags">{tags}</div></div></div>
       <div class="story-body">
-        <div><p><span class="lab">发生了什么</span>{r(story["what"])}</p>{extras}</div>
+        <div><p><span class="lab">发生了什么</span>{r(story["what"])}</p>{extras}{related}</div>
         <div><span class="lab">怎么传到股价</span><ol class="chain">{chain}</ol>{story_chart(story.get("chart"), market)}</div>
       </div>
       <p class="src">来源：{sources}</p>
     </article>''')
 
     impact = []
-    for block in content["impact"]:
+    for block in content.get("impact", []):
         points = "".join(f"<li>{r(point)}</li>" for point in block["points"])
         points += "".join(f'<li class="more">{r(point)}</li>' for point in block.get("more", []))
         impact.append(f'<div class="imp"><h3>{html.escape(block["name"])}{wind_badge(block["wind"])}</h3><ul>{points}</ul></div>')
@@ -408,7 +534,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
         f'<td class="num {direction(symbols[s]["from_hi"])}">{format_pct(symbols[s]["from_hi"], 0)}</td></tr>'
         for d1, s, name in stock_rows)
 
-    lesson = content["lesson"]
+    lesson = content.get("lesson") or {}
     figure = ""
     if lesson.get("figure"):
         groups = []
@@ -419,6 +545,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
             groups.append(f'<div><h4>{r(group["title"])}</h4>{rows}<em>{r(group["note"])}</em></div>')
         figure = f'<div class="calc">{"".join(groups)}</div>'
     lesson_more = f'<p class="more">{r(lesson["more"])}</p>' if lesson.get("more") else ""
+    builds_on = "".join(f'<p class="more">{lesson_link(earlier, "先读")}</p>' for earlier in lesson.get("builds_on", []))
 
     calendar = "".join(
         f'<li><time>{html.escape(event["day"])}<small>{html.escape(event["when"])}</small></time>'
@@ -427,7 +554,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     watch = "".join(
         f'<div class="w"><h3>{r(item["title"])}</h3><div class="pc"><div class="pro"><b>看好的理由</b>{r(item["pro"])}</div>'
         f'<div class="con"><b>反面的理由</b>{r(item["con"])}</div></div><p class="see"><b>接下来看：</b>{r(item["next"])}</p></div>'
-        for item in content["watch"])
+        for item in content.get("watch", []))
 
     judgments = content["judgments"]
     new_items = "".join(f"<li>{r(judgment['text'])}</li>" for judgment in judgments["new"])
@@ -448,7 +575,69 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
     missing = content.get("missing", [])
     missing_box = ('<div class="gap"><b>今天没拿到的：</b>' + "；".join(html.escape(note) for note in missing) + "</div>") if missing else ""
-    stories_title = content.get("stories_title", f"今天最重要的{'一二三'[len(content['stories']) - 1]}件事")
+    stories_title = content.get("stories_title", f"今天最重要的{'一二三'[max(len(stories), 1) - 1]}件事")
+    quiet = content.get("quiet", False)
+    quiet_box = '<div class="quiet"><b>平静的一天。</b>今天没有需要你知道的大事，下面是例行的数字。没事的日子，什么都不做通常就是对的。</div>' if quiet else ""
+    corrections = content.get("corrections", [])
+    corrections_box = ('<div class="fix"><b>更正</b><ul>' + "".join(
+        f'<li><time>{html.escape(item["date"])}</time>{r(item["text"])}</li>' for item in corrections) + "</ul></div>") if corrections else ""
+
+    facts = {fact["id"]: fact for fact in market.get("history", [])}
+    history = content.get("history")
+    history_section = f'''<section id="history">
+  <h2>历史上这种情况</h2>
+  <p class="sec-sub">脚本用几十年的日线算的，不是印象。“通常涨跌”是中位数：一半的时候比它好，一半比它差。</p>
+  <div class="hists">{"".join(history_card(facts[fact_id]) for fact_id in history["facts"])}</div>
+  <div class="long"><b>怎么读：</b>{r(history["note"])}</div>
+  <p class="fine">只算指数价格，不含分红。过去怎样不代表这次也会怎样。</p>
+</section>''' if history else ""
+
+    check = content["verification"]
+    who = "由另一个不知道写作过程的会话" if check["independent"] else "只由写的会话自己（没有独立核对）"
+    unconfirmed = ("没能确认的：" + "；".join(r(note) for note in check["unconfirmed"]) + "。") if check.get("unconfirmed") else ""
+    verification_line = (f'<p class="checked"><b>发布前的核对：</b>{who}逐条查了 {check["checked"]} 处事实，'
+                         f'改了 {check["fixed"]} 处。{unconfirmed}</p>')
+
+    chips = [("#gist", "一句话", True), ("#numbers", "体温表", True), ("#stories", "大事", bool(stories)),
+             ("#you", "对你", bool(impact)), ("#history", "历史", bool(history)), ("#movers", "谁涨谁跌", True),
+             ("#lesson", "今日一课", bool(lesson)), ("#next", "日历", True), ("#watch", "清单", bool(watch))]
+    chip_links = "".join('<a href="%s"%s>%s</a>' % (href, ' class="on"' if href == "#gist" else "", label)
+                         for href, label, present in chips if present)
+    long_view = f'<div class="long"><b>拉长一点看：</b>{r(content["long_view"])}</div>' if content.get("long_view") else ""
+    movers_note = r(content["movers_note"]) if content.get("movers_note") else "当天 11 个行业和大科技股的涨跌。"
+    log_new = f"<b>本期留下</b><ol>{new_items}</ol>" if new_items else ""
+
+    stories_section = f'''<section id="stories">
+  <h2>{html.escape(stories_title)}</h2>
+  <p class="sec-sub">每件事都画出它怎么一步步传到股价。</p>
+  <div class="stories">{"".join(stories)}</div>
+</section>''' if stories else ""
+    you_section = f'''<section id="you">
+  <h2>对你意味着什么</h2>
+  <p class="sec-sub">按“主要持有大盘和科技股”的情况来说。</p>
+  <div class="impact">{"".join(impact)}</div>
+  {long_view}
+</section>''' if impact else ""
+    lesson_section = f'''<section class="lesson" id="lesson">
+  <p class="eyebrow">今日一课 · 第 {taught[lesson["id"]]["number"]} 课 · {html.escape(taught[lesson["id"]]["stage"])}</p>
+  <h2>{r(lesson["title"])}</h2>
+  <div class="lesson-grid">
+    <div><p>{r(lesson["intro"])}</p>{lesson_more}<p class="takeaway">{r(lesson["takeaway"])}</p>{builds_on}
+      <p class="more"><a class="lesson-ref" href="{root}lessons/index.html">看整份课程大纲</a></p></div>
+    {figure}
+  </div>
+</section>''' if lesson else ""
+    watch_section = f'''<section id="watch">
+  <h2>值得留意的方向</h2>
+  <p class="sec-sub">新闻里冒出来、值得多看两眼的地方。每条都写正反两面。</p>
+  <div class="watch">{watch}</div>
+  <p class="fine">这是研究清单，不是买卖建议。公开新闻出来时，价格往往已经反应过了。</p>
+</section>''' if watch else ""
+    log_section = f'''<section id="log">
+  <h2>判断留档</h2>
+  <p class="sec-sub">每期留下一两条可以检验的话，之后回来对答案，对错都记。</p>
+  <div class="log">{review_items}{log_new}</div>
+</section>''' if review_items or log_new else ""
 
     body = f'''<div class="wrap">
   <div class="dateline">
@@ -459,7 +648,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 <div class="toc">
   <div class="toc-in">
     <nav class="chips" aria-label="本期目录">
-      <a href="#gist" class="on">一句话</a><a href="#numbers">体温表</a><a href="#stories">大事</a><a href="#you">对你</a><a href="#movers">谁涨谁跌</a><a href="#lesson">今日一课</a><a href="#next">日历</a><a href="#watch">清单</a>
+      {chip_links}
     </nav>
     <div class="mode" role="group" aria-label="读法">
       <button type="button" id="m-skim" aria-pressed="true">速读</button><button type="button" id="m-full" aria-pressed="false">完整</button>
@@ -470,6 +659,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 <main>
 
 <section class="hero" id="gist">
+  {corrections_box}
   <h1>{r(content["headline"])}</h1>
   <p>{r(content["summary"])}</p>
   <div class="mood">
@@ -478,6 +668,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     <div class="gauge-lab" style="grid-template-columns:{" ".join(f"{w:.1f}%" for w in widths)}">{gauge_labels}</div>
     <p class="mood-note more">{r(content["mood_note"])}</p>
   </div>
+  {quiet_box}
   {missing_box}
 </section>
 
@@ -487,22 +678,15 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <div class="tiles">{"".join(tiles)}</div>
 </section>
 
-<section id="stories">
-  <h2>{html.escape(stories_title)}</h2>
-  <p class="sec-sub">每件事都画出它怎么一步步传到股价。</p>
-  <div class="stories">{"".join(stories)}</div>
-</section>
+{stories_section}
 
-<section id="you">
-  <h2>对你意味着什么</h2>
-  <p class="sec-sub">按“主要持有大盘和科技股”的情况来说。</p>
-  <div class="impact">{"".join(impact)}</div>
-  <div class="long"><b>拉长一点看：</b>{r(content["long_view"])}</div>
-</section>
+{you_section}
+
+{history_section}
 
 <section id="movers">
   <h2>谁涨谁跌</h2>
-  <p class="sec-sub">{r(content["movers_note"])}</p>
+  <p class="sec-sub">{movers_note}</p>
   <div class="two">
     <div class="panel"><h3>11 个行业，当天涨跌</h3>{"".join(sectors)}</div>
     <div class="panel"><h3>大科技股</h3>
@@ -511,14 +695,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   </div>
 </section>
 
-<section class="lesson" id="lesson">
-  <p class="eyebrow">今日一课 · 第 {number} 课</p>
-  <h2>{r(lesson["title"])}</h2>
-  <div class="lesson-grid">
-    <div><p>{r(lesson["intro"])}</p>{lesson_more}<p class="takeaway">{r(lesson["takeaway"])}</p></div>
-    {figure}
-  </div>
-</section>
+{lesson_section}
 
 <section id="next">
   <h2>接下来看什么</h2>
@@ -526,26 +703,19 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <ol class="cal">{calendar}</ol>
 </section>
 
-<section id="watch">
-  <h2>值得留意的方向</h2>
-  <p class="sec-sub">新闻里冒出来、值得多看两眼的地方。每条都写正反两面。</p>
-  <div class="watch">{watch}</div>
-  <p class="fine">这是研究清单，不是买卖建议。公开新闻出来时，价格往往已经反应过了。</p>
-</section>
+{watch_section}
 
-<section id="log">
-  <h2>判断留档</h2>
-  <p class="sec-sub">每期留下一两条可以检验的话，之后回来对答案，对错都记。</p>
-  <div class="log">{review_items}<b>本期留下</b><ol>{new_items}</ol></div>
-</section>
+{log_section}
 
 {glossary_section}
+
+{verification_line}
 
 </main>
 </div>'''
     stamp = f'<p>数据截至 {day} 美股收盘，抓取于美东时间 {market["fetched_at"][:16].replace("T", " ")}。</p>'
     return page(f"{plain(content['headline'], market)} · {config.SITE_NAME}", body, root, plain(content["summary"], market),
-                "home" if root == "" else "", stamp, "skim")
+                "home" if is_home else "", stamp, "skim", latest=day if is_home else "")
 
 
 def list_page(title: str, intro: str, inner: str, root: str, active: str) -> str:
@@ -568,15 +738,18 @@ def load_issues(root_dir: Path) -> list[tuple[dict, dict]]:
 
 
 def check_all(issues: list[tuple[dict, dict]], only: str | None = None) -> dict[str, list[str]]:
-    """逐期检查。known 只包含更早各期留下的判断编号，所以不能回看还没发生的判断。"""
-    problems, known = {}, set()
+    """逐期检查。known 和 taught 只包含更早各期的判断编号和讲过的课，所以不能回看还没发生的判断，也不能重复讲课。"""
+    problems, known, taught = {}, set(), {}
+    lessons = curriculum_lessons(load_curriculum())
     for content, market in issues:
         day = content.get("date", "?")
         if only is None or only == day:
-            errors = validate(content, market, known)
+            errors = validate(content, market, known, taught, lessons)
             if errors:
                 problems[day] = errors
         known |= {f"{day}#{n}" for n in range(1, len(content.get("judgments", {}).get("new", [])) + 1)}
+        if (content.get("lesson") or {}).get("id"):
+            taught.setdefault(content["lesson"]["id"], day)
     return problems
 
 
@@ -601,36 +774,58 @@ def build(root_dir: Path = ROOT, out_dir: Path | None = None) -> Path:
     judgments_by_id = {f"{content['date']}#{n}": judgment for content, _ in issues
                        for n, judgment in enumerate(content["judgments"]["new"], 1)}
 
+    curriculum = load_curriculum()
+    syllabus = curriculum_lessons(curriculum)
+    taught: dict[str, dict] = {}
+    for content, market in issues:
+        if content.get("lesson"):
+            lesson = content["lesson"]
+            taught[lesson["id"]] = {"date": content["date"], "title": plain(lesson["title"], market), "number": len(taught) + 1,
+                                    "stage": syllabus[lesson["id"]]["stage"], "takeaway": rich(lesson["takeaway"], market)}
+
     for index, (content, market) in enumerate(issues):
         previous = days[index - 1] if index > 0 else None
         following = days[index + 1] if index + 1 < len(days) else None
         target = out_dir / issue_path(content["date"])
         target.mkdir(parents=True)
         (target / "index.html").write_text(
-            render_issue(content, market, index + 1, "../../../", previous, following, judgments_by_id), encoding="utf-8")
+            render_issue(content, market, index + 1, "../../../", previous, following, judgments_by_id, taught), encoding="utf-8")
     latest_content, latest_market = issues[-1]
     (out_dir / "index.html").write_text(
-        render_issue(latest_content, latest_market, len(issues), "", days[-2] if len(days) > 1 else None, None, judgments_by_id),
-        encoding="utf-8")
+        render_issue(latest_content, latest_market, len(issues), "", days[-2] if len(days) > 1 else None, None, judgments_by_id,
+                     taught, is_home=True), encoding="utf-8")
 
     def first_market(content: dict) -> dict:
         return next(market for other, market in issues if other is content)
 
     archive = "".join(
         f'<li><a href="../{issue_path(content["date"])}index.html"><time>{date_label(content["date"])}</time>'
-        f'<b>{rich(content["headline"], first_market(content))}</b></a></li>' for content, _ in reversed(issues))
+        f'<b>{rich(content["headline"], first_market(content))}</b>'
+        f'{"<em>平静的一天</em>" if content.get("quiet") else ""}{"<em>有更正</em>" if content.get("corrections") else ""}</a></li>'
+        for content, _ in reversed(issues))
     (out_dir / "archive").mkdir()
     (out_dir / "archive" / "index.html").write_text(
         list_page("往期", f"一共 {len(issues)} 期，最新的在上面。", f'<ul class="archive">{archive}</ul>', "../", "archive"), encoding="utf-8")
 
-    lessons = "".join(
-        f'<li><a href="../{issue_path(content["date"])}index.html#lesson"><time>第 {n} 课 · {content["date"]}</time>'
-        f'<b>{rich(content["lesson"]["title"], market)}</b><span>{rich(content["lesson"]["takeaway"], market)}</span></a></li>'
-        for n, (content, market) in enumerate(issues, 1))
+    stages = ""
+    for stage in curriculum["stages"]:
+        rows = ""
+        for lesson in stage["lessons"]:
+            done = taught.get(lesson["id"])
+            if done:
+                rows += (f'<li class="done"><a href="../{issue_path(done["date"])}index.html#lesson"><time>第 {done["number"]} 课 · {done["date"]}</time>'
+                         f'<b>{html.escape(done["title"])}</b><span>{done["takeaway"]}</span></a></li>')
+            else:
+                rows += f'<li class="todo"><div><time>还没讲</time><b>{html.escape(lesson["title"])}</b><span>{html.escape(lesson["about"])}</span></div></li>'
+        count = sum(lesson["id"] in taught for lesson in stage["lessons"])
+        stages += (f'<h2 class="stage">{html.escape(stage["name"])}<small>{count} / {len(stage["lessons"])}</small></h2>'
+                   f'<p class="sec-sub">{html.escape(stage["about"])}</p><ul class="archive syllabus">{rows}</ul>')
+    progress = f'<div class="progress"><i style="width:{len(taught) / len(syllabus) * 100:.1f}%"></i></div>'
     (out_dir / "lessons").mkdir()
     (out_dir / "lessons" / "index.html").write_text(
-        list_page("课程", "每期一课，用当天的新闻讲一个概念。按顺序读就是一份入门教材。", f'<ul class="archive">{lessons}</ul>', "../", "lessons"),
-        encoding="utf-8")
+        list_page("课程", f"一共 {len(syllabus)} 课，分 {len(curriculum['stages'])} 个阶段，已讲 {len(taught)} 课。"
+                  "每课都挑一天真实的新闻来讲，所以讲的顺序不完全按大纲，但每一课在大纲里的位置是固定的。",
+                  progress + stages, "../", "lessons"), encoding="utf-8")
 
     final = {}
     for content, _ in issues:

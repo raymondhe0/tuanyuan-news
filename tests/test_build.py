@@ -163,8 +163,9 @@ def _second_issue(content, market):
     return content, market
 
 
-def test_build_site(tmp_path, content, market):
+def test_build_site(tmp_path, content, market, monkeypatch):
     import copy
+    monkeypatch.setattr(build.config, "PUBLISH_SINCE", "")  # 这个测试看的是每日发布没启用时的页面
     _write_issue(tmp_path, copy.deepcopy(content), copy.deepcopy(market))
     _write_issue(tmp_path, *_second_issue(content, market))
     out = build.build(tmp_path, tmp_path / "docs")

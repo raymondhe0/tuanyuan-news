@@ -52,18 +52,35 @@ python3 -m http.server 8787 --directory docs
 | `pipeline/fetch.py` | 抓行情、头条、日历、几十年的指数日线 |
 | `pipeline/history.py` | 历史对照：今天这种情况过去出现过多少次、之后怎样 |
 | `pipeline/build.py` | 检查内容文件，生成整个网站 |
+| `pipeline/run_daily.py` | 无人值守跑一期：fetch → `claude -p "/daily-brief"` → 两关都过才提交推送。VM 上 cron 调它 |
 | `pipeline/watchdog.py` | 漏发检查：最近一个交易日的简报出了没有 |
 | `.github/workflows/watchdog.yml` | 每个交易日晚上在 GitHub 上跑漏发检查，没出就开一个 issue |
 | `curriculum.json` | 课程大纲：45 课，五个阶段 |
 | `VERIFY.md` | 给核对员的规程 |
 | `pipeline/static/` | 网站的样式表和交互脚本 |
 | `WRITING.md` | 给 Claude 的写作规则 |
+| `.claude/settings.json` | 无人值守时 Claude 能用哪些工具：只能跑 pipeline、读文件、写 `content/`、联网查；不能 git 提交推送 |
 | `.claude/commands/daily-brief.md` | `/daily-brief` 命令的步骤 |
 | `content/<日期>.json` | 每期的内容，Claude 写，进仓库 |
 | `data/<日期>/market.json` | 每期的行情数字，进仓库，重新生成往期时要用 |
 | `data/<日期>/materials.md`、`headlines.json` | 当天给 Claude 读的材料，不进仓库 |
 | `docs/` | 生成的网站，GitHub Pages 从这里发布。不要手改，每次生成都会整个重建 |
 | `tests/` | 测试 |
+
+## 每天自动发布（VM）
+
+每个交易日由一台单独的小 GCP VM（`tuanyuan-news`，e2-micro，us-central1）跑，不依赖本机开着。
+
+- cron 在 UTC 22:05（周一到周五，美东 17:05 或夏令时 18:05）跑 `python3 -m pipeline.run_daily`，日志在 VM 的 `~/logs/daily.log`。周末和休市日 fetch 报 `already_written`，直接退出。
+- Claude Code 命令行版用订阅登录：本机运行 `claude setup-token` 拿到凭证，放进 VM 的 `~/.tuanyuan_env`（`CLAUDE_CODE_OAUTH_TOKEN=...`，权限 600）。不用 API key。
+- 推送用只对这个仓库有写权限的 deploy key（VM 上 `~/.ssh/tuanyuan_deploy`）。
+- 没发出来时，当晚 `watchdog.yml` 开 issue，GitHub 发邮件。
+
+手动试跑（不提交不推送）：
+
+```bash
+python3 -m pipeline.run_daily --no-push
+```
 
 ## fetch.py
 

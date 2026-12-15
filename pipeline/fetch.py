@@ -368,7 +368,8 @@ def write_materials(session: date, market: dict, headlines: list[dict], calendar
             out.append(f"- 财报：{row['symbol']} {row['name']}（{row['time']}）")
         for row in day["econ"]:
             country = "" if row["country"] == "United States" else f"[{row['country']}] "
-            out.append(f"- {row['time_et']} {country}{row['event']}｜预期 {row['consensus'] or '—'}｜前值 {row['previous'] or '—'}")
+            tentative = "（暂定，以央行公告为准）" if country else ""
+            out.append(f"- {row['time_et']}{tentative} {country}{row['event']}｜预期 {row['consensus'] or '—'}｜前值 {row['previous'] or '—'}")
         if not day["earnings"] and not day["econ"]:
             out.append("- （没有筛到重要事件）")
 

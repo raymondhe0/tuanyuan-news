@@ -50,6 +50,7 @@ python3 -m pipeline.build
 
 **第 7 步：发布**
 
-每日自动发布还没启用。到这一步停下，报告今天写了哪几件事（或者是平静的一天）、留了哪些判断、核对改了几处、有哪些没能确认、有哪些数据没拿到。
+你不提交、不推送。到这一步停下，报告今天写了哪几件事（或者是平静的一天）、留了哪些判断、核对改了几处、有哪些没能确认、有哪些数据没拿到。
 
-启用发布时要做的（现在不做）：提交并推送 `content/`、`data/<交易日>/market.json` 和 `docs/`；把 `pipeline/config.py` 的 `PUBLISH_SINCE` 设成启用那天，漏发提醒才会开始工作。
+- 在 VM 上无人值守时，这个命令由 `pipeline/run_daily.py` 启动。你停下以后，脚本自己把关：内容文件通过 `build --check`，并且 `verification.independent` 是 `true`，才提交推送 `content/<交易日>.json`、`data/<交易日>/market.json` 和 `docs/`。过不了就不发，当晚 GitHub 上的漏发检查会开 issue 提醒。所以第 6 步一定要把 `verification` 改成真实的数，临时值发不出去。
+- 在本机手动跑时，要不要发布由用户决定，先问。

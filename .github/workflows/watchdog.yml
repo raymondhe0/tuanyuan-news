@@ -50,7 +50,7 @@ jobs:
         run: |
           if [ "${LINE#MISSING=}" != "$LINE" ]; then
             title="简报没出：${LINE#MISSING=}"
-            body="最近一个交易日 ${LINE#MISSING=} 的简报到美东晚上还没有发布。可能的原因：电脑没开、Claude 桌面应用没开、数据源拿不到、内容没通过检查。"
+            body="最近一个交易日 ${LINE#MISSING=} 的简报到美东晚上还没有发布。可能的原因：VM 上的定时任务没跑、Claude 登录过期或额度用完、数据源拿不到、内容没通过检查或独立核对没做完。去 VM 上看 ~/logs/daily.log。"
           else
             title="漏发检查需要维护：$LINE"
             body="pipeline/config.py 里的休市日表 MARKET_HOLIDAYS 已经过期，需要补上新一年的休市日，并更新 HOLIDAYS_THROUGH。"

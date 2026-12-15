@@ -20,6 +20,8 @@ import sys
 import time
 from pathlib import Path
 
+from . import config
+
 ROOT = Path(__file__).resolve().parent.parent
 FETCH_RETRY_WAIT = 600            # fetch 失败后等 10 分钟再试一次
 CLAUDE_TIMEOUT = 90 * 60          # 写一期最多 90 分钟
@@ -83,7 +85,7 @@ def main() -> int:
         return 1
 
     try:
-        run(["claude", "-p", CLAUDE_PROMPT], timeout=CLAUDE_TIMEOUT)
+        run(["claude", "-p", "--model", config.CLAUDE_MODEL, CLAUDE_PROMPT], timeout=CLAUDE_TIMEOUT)
     except subprocess.TimeoutExpired:
         log(f"claude 超过 {CLAUDE_TIMEOUT // 60} 分钟没跑完，已中止")
 

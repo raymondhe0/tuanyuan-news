@@ -37,6 +37,8 @@ def _no_verification(c): del c["verification"]
 def _fixed_more_than_checked(c): c["verification"]["fixed"] = 999
 def _early_correction(c): c["corrections"][0]["date"] = "2026-12-01"
 def _quiet_on_a_big_day(c): c["quiet"] = True
+def _double_percent_rate(c): c["tiles"]["^TNX"] = "收在 {{^TNX:last}}%。"   # 2026-12-14 VM 试跑真出过
+def _double_percent_move(c): c["summary"] = "标普 500 跌 {{^GSPC:d1|abs}}％。"
 def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
 
 
@@ -70,6 +72,8 @@ def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
     (_fixed_more_than_checked, "fixed 不超过 checked"),
     (_early_correction, "不能早于这一期的日期"),
     (_quiet_on_a_big_day, "不能算平静的一天"),
+    (_double_percent_rate, "{{^TNX:last}} 本身已经带 %"),
+    (_double_percent_move, "{{^GSPC:d1|abs}} 本身已经带 %"),
 ])
 def test_bad_content_is_caught(content, market, mutate, expected):
     mutate(content)

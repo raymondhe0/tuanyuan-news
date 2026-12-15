@@ -145,9 +145,12 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
             errors.append(f"{where}：{visible_length(value)} 字，上限 {LIMITS[limit_key]}")
         for match in TOKEN.finditer(value):
             try:
-                token_value(match.group(1), match.group(2), bool(match.group(3)), market)
+                rendered = token_value(match.group(1), match.group(2), bool(match.group(3)), market)
             except ContentError as error:
                 errors.append(f"{where}：{error}")
+                continue
+            if rendered.endswith("%") and value[match.end():match.end() + 1] in ("%", "％"):
+                errors.append(f"{where}：{match.group(0)} 本身已经带 %，后面不要再写 %")
         terms_used.update(match.group(2) or match.group(1) for match in TERM.finditer(value))
         if "{{" in TOKEN.sub("", value) or "[[" in TERM.sub("", value):
             errors.append(f"{where}：有写坏的 {{{{…}}}} 或 [[…]]")

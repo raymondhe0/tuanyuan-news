@@ -83,6 +83,7 @@ gcloud compute ssh tuanyuan-news --zone=us-central1-a
 ```
 
 - Claude Code 用订阅登录，不用 API key。在 VM 上运行 `~/.local/bin/claude setup-token`，按提示在浏览器登录，拿到凭证后存进 `~/.tuanyuan_env`（`export CLAUDE_CODE_OAUTH_TOKEN=...`，权限 600）。凭证过期后（漏发邮件会提醒），重做这一步。
+- VM 上的 Claude 要“信任”仓库文件夹，`.claude/settings.json` 的权限清单才生效：`~/.claude.json` 里 `projects["/home/ray/tuanyuan-news"].hasTrustDialogAccepted` 设为 true。不信任时清单被忽略，所有工具都会被拒。
 - 推送用只对这个仓库有写权限的 deploy key（VM 上 `~/.ssh/tuanyuan_deploy`，`~/.ssh/config` 让 github.com 用它）。
 - 没发出来时，当晚 `watchdog.yml` 开 issue，GitHub 发邮件。
 

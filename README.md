@@ -69,11 +69,21 @@ python3 -m http.server 8787 --directory docs
 
 ## 每天自动发布（VM）
 
-每个交易日由一台单独的小 GCP VM（`tuanyuan-news`，e2-micro，us-central1）跑，不依赖本机开着。
+每个交易日由一台单独的小 GCP VM 跑，不依赖本机开着。VM：`tuanyuan-news`，e2-micro，us-central1-a，项目 macro-ai-lab，Debian 12，2GB 交换空间。
 
-- cron 在 UTC 22:05（周一到周五，美东 17:05 或夏令时 18:05）跑 `python3 -m pipeline.run_daily`，日志在 VM 的 `~/logs/daily.log`。周末和休市日 fetch 报 `already_written`，直接退出。
-- Claude Code 命令行版用订阅登录：本机运行 `claude setup-token` 拿到凭证，放进 VM 的 `~/.tuanyuan_env`（`CLAUDE_CODE_OAUTH_TOKEN=...`，权限 600）。不用 API key。
-- 推送用只对这个仓库有写权限的 deploy key（VM 上 `~/.ssh/tuanyuan_deploy`）。
+```bash
+gcloud compute ssh tuanyuan-news --zone=us-central1-a
+```
+
+- 仓库在 VM 的 `~/tuanyuan-news`，Python 依赖装在 `~/venv`，Claude Code 在 `~/.local/bin/claude`。
+- cron 在 UTC 22:05（周一到周五，美东 17:05，夏令时 18:05）跑 `python3 -m pipeline.run_daily`，日志在 `~/logs/daily.log`。周末和休市日 fetch 报 `already_written`，直接退出。PATH 要把 `~/venv/bin` 放在最前面，Claude 会话里的 `python3` 才是装了依赖的那个：
+
+```
+5 22 * * 1-5 . $HOME/.tuanyuan_env && export PATH=$HOME/venv/bin:$HOME/.local/bin:$PATH && cd $HOME/tuanyuan-news && python3 -m pipeline.run_daily >> $HOME/logs/daily.log 2>&1
+```
+
+- Claude Code 用订阅登录，不用 API key。在 VM 上运行 `~/.local/bin/claude setup-token`，按提示在浏览器登录，拿到凭证后存进 `~/.tuanyuan_env`（`export CLAUDE_CODE_OAUTH_TOKEN=...`，权限 600）。凭证过期后（漏发邮件会提醒），重做这一步。
+- 推送用只对这个仓库有写权限的 deploy key（VM 上 `~/.ssh/tuanyuan_deploy`，`~/.ssh/config` 让 github.com 用它）。
 - 没发出来时，当晚 `watchdog.yml` 开 issue，GitHub 发邮件。
 
 手动试跑（不提交不推送）：

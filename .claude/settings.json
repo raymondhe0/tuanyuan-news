@@ -13,7 +13,6 @@
       "Bash(sed -n:*)",
       "Bash(date:*)",
       "Read",
-      "Write(/content/**)",
       "Edit(/content/**)",
       "WebSearch",
       "WebFetch",

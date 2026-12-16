@@ -70,7 +70,7 @@ body.skim .more{display:none}
 .gauge i{position:absolute;top:-17px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 .gauge i::after{content:"";position:absolute;left:50%;top:17px;width:4px;height:16px;margin-left:-2px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--paper)}
 .gauge-lab{display:grid;font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
-.mood-note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.mood .mood-note{font-size:13.5px;margin:12px 0 0}
 
 /* 体温表 */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
@@ -154,14 +154,58 @@ td.num{text-align:right;font-weight:600}
 .calc em{font-style:normal;font-weight:700;display:block;margin-top:6px;font-size:14px}
 .takeaway{border-left:3px solid var(--bg);padding-left:12px;font-weight:600}
 
-/* 日历 */
-.cal{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
-.cal li{display:grid;grid-template-columns:4.6em 1fr;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
-.cal li:first-child{border-top:0}
-.cal time{font-weight:700;font-size:14px;line-height:1.4}
-.cal time small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
-.cal b{display:block}
-.cal p{margin:0;font-size:14px;color:var(--muted)}
+/* VIX 走势 */
+.vix{margin:18px 0 0}
+.vix figcaption{font-size:13.5px;color:var(--muted);margin-bottom:8px}
+.vix-plot{display:grid;grid-template-columns:22px minmax(0,1fr);padding-right:7px}
+.vix-y{position:relative;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vix-y span{position:absolute;left:0;transform:translateY(-50%)}
+.vix-area{position:relative;height:150px}
+.vix-area svg{display:block;width:100%;height:100%;border-radius:6px}
+.vix-area rect{opacity:.2}
+.b1{fill:var(--g1)} .b2{fill:var(--g2)} .b3{fill:var(--g3)} .b4{fill:var(--g4)}
+.vix-area polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.vix-area .dot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ink)}
+.vix-area .now{width:12px;height:12px;margin:-6px 0 0 -6px;border:2px solid var(--paper)}
+.vix-area .peak{position:absolute;transform:translate(-50%,-130%);font-size:12.5px;white-space:nowrap}
+.vix-ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:4px 0 0 22px;font-variant-numeric:tabular-nums}
+.vix-ends b{color:var(--ink)}
+
+/* 月历 */
+.month{table-layout:fixed;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);border-collapse:separate;border-spacing:0;overflow:hidden;font-size:13.5px;line-height:1.5}
+.month caption{text-align:left;font-weight:700;font-size:15px;padding-bottom:8px}
+.month .slim{width:52px}
+.month th{text-align:left;padding:7px 10px}
+.month td{vertical-align:top;height:58px;padding:7px 10px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.month td:first-child{border-left:0}
+.month .we{background:var(--bg)}
+.month .d{display:flex;align-items:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.month .d small{font-weight:600;font-size:12px;color:var(--accent)}
+.month .now{background:var(--accent-soft)}
+.month .now .d time{background:var(--accent);color:var(--paper);min-width:25px;text-align:center;border-radius:999px;padding:0 5px}
+.month .past,.month .out .d{color:var(--muted)}
+.month .shut{font-size:12px;color:var(--amber)}
+.month a{display:block;color:inherit;text-decoration:none}
+.month ul{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:3px}
+.month li{padding:2px 7px;border-radius:6px;background:var(--accent-soft);font-size:13px;line-height:1.45;font-weight:600}
+.month li time{font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.month .now li{background:var(--paper)}
+.month .past li{background:var(--bg);font-weight:400}
+.month .rest{background:none;color:var(--accent)}
+.month a:hover li:not(.rest){background:var(--accent);color:var(--paper)}
+.month a:hover li time{color:inherit}
+
+/* 月历下面的清单：一天一行，写清楚为什么重要 */
+.cal{list-style:none;margin:12px 0 0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cal>li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:14px 16px;border-top:1px solid var(--line);scroll-margin-top:45vh}
+.cal>li:first-child{border-top:0}
+.cal>li:target{background:var(--accent-soft)}
+.cal>li>time{font-weight:700;font-size:14px;line-height:1.5}
+.cal>li>time small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px 28px}
+.evs b{display:block;line-height:1.5}
+.evs b time{font-weight:400;font-size:13px;color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+.evs p{margin:0;font-size:14px;color:var(--muted)}
 
 /* 清单 */
 .watch{display:flex;flex-direction:column;gap:12px}
@@ -224,9 +268,6 @@ main.plain{max-width:760px}
   .story-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 36px;align-items:start}
   .chain{margin-top:6px}
   .watch{display:grid;grid-template-columns:1fr 1fr;align-items:start}
-  .cal{display:grid;grid-template-columns:1fr 1fr}
-  .cal li:nth-child(2){border-top:0}
-  .cal li:nth-child(odd){border-right:1px solid var(--line)}
   .lesson{padding:30px 34px}
   .lesson-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;align-items:center}
   .lesson-grid .calc{grid-template-columns:1fr;margin:0}
@@ -253,7 +294,7 @@ main.plain{max-width:760px}
 body.skim main{gap:30px}
 body.skim .tile-cap,body.skim .sec-sub,body.skim .src,body.skim .story-body>div:first-child,
 body.skim .story .lab,body.skim .chain li:not(:last-child),body.skim #movers,body.skim .lesson-grid p:not(.takeaway),
-body.skim .calc,body.skim .schart,body.skim .chips a[href="#movers"],body.skim .cal p,body.skim .pc,body.skim .fine,body.skim #log,body.skim .hist-table,body.skim .checked,body.skim #glossary,body.skim .long{display:none}
+body.skim .calc,body.skim .schart,body.skim .chips a[href="#movers"],body.skim .pc,body.skim .fine,body.skim #log,body.skim .hist-table,body.skim .checked,body.skim #glossary,body.skim .long{display:none}
 body.skim .story{padding:14px 16px}
 body.skim .story-head{margin-bottom:8px}
 body.skim .story-body{display:block}
@@ -261,7 +302,9 @@ body.skim .chain{margin:0}
 body.skim .stories,body.skim .watch{gap:10px}
 body.skim .w h3{margin:0 0 4px}
 body.skim .w .see{margin:0}
-body.skim .cal li{padding:9px 16px}
+/* 速读：宽屏只留月历，点哪天才展开哪天；手机的格子里没有字，所以清单留着事件名 */
+body.skim .cal>li:not(:target) p{display:none}
+@media (min-width:761px){body.skim .cal:not(:has(:target)),body.skim .cal>li:not(:target){display:none}}
 
 /* 每件事配的走势图 */
 .schart{margin:14px 0 0;padding:12px 14px 10px;border:1px solid var(--line);border-radius:10px}
@@ -323,4 +366,19 @@ h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
   .hist table{font-size:13px}
   .hist th,.hist td{padding:6px 4px}
   .hist thead th{font-size:11.5px;min-width:0}
+}
+
+/* 窄屏：月历只标出哪天有事（日期下面的圆点），内容看下面的单子 */
+@media (max-width:760px){
+  .month .slim{width:auto}
+  .month th,.month td{text-align:center;padding:5px 0}
+  .month td{height:44px;border-left:0}
+  .month .d{display:block}
+  .month .d small,.month .shut{display:block;font-size:11px;line-height:1.3}
+  .month ul{display:flex;justify-content:center;gap:3px;margin-top:3px}
+  .month td li{width:6px;height:6px;padding:0;border-radius:50%;background:var(--accent);font-size:0}
+  .month li time{display:none}
+  .month td .rest{background:var(--accent)}
+  .month .past li,.month .now li{background:var(--muted)}
+  .vix-area{height:120px}
 }

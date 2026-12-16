@@ -13,7 +13,7 @@ import json
 import re
 import shutil
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -24,6 +24,8 @@ STATIC = Path(__file__).resolve().parent / "static"
 WEEKDAYS = "一二三四五六日"
 VERDICTS = ("对", "错", "部分对", "无法判断", "未到期")
 TAG_KINDS = ("topic", "good", "bad", "warn")
+CALENDAR_DAYS = 14  # 日历最多往后写几天
+CELL_EVENTS = 4  # 月历一格最多几行，再多就写“还有几件”
 PCT_FIELDS = ("d1", "w1", "m1", "ytd", "from_hi")
 TOKEN = re.compile(r"\{\{([^:{}|]+):(\w+)(\|abs)?\}\}")
 TERM = re.compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]|]+))?\]\]")
@@ -33,7 +35,7 @@ LIMITS = {
     "headline": 30, "summary": 90, "mood_note": 70, "tile": 44, "story.title": 32, "story.what": 190,
     "story.chain": 36, "story.extra": 120, "impact.point": 44, "long_view": 110, "movers_note": 40,
     "lesson.title": 26, "lesson.intro": 90, "lesson.more": 100, "lesson.takeaway": 34,
-    "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
+    "calendar.time": 8, "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
     "judgment": 50, "glossary.def": 44, "history.note": 70, "correction": 140, "unconfirmed": 80,
 }
 
@@ -253,9 +255,14 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
             if not (isinstance(value, (int, float)) and isinstance(top, (int, float)) and 0 <= value <= top and top > 0):
                 errors.append(f"lesson.figure[{i}].rows[{j}] 的 value 要在 0 和 of 之间")
 
-    for i, event in enumerate(items(content.get("calendar"), "calendar", 1, 7), 1):
-        text(event.get("day"), f"calendar[{i}].day")
-        text(event.get("when"), f"calendar[{i}].when")
+    for i, event in enumerate(items(content.get("calendar"), "calendar", 1, 15), 1):
+        try:
+            ahead = (date.fromisoformat(str(event.get("date"))) - date.fromisoformat(market["session_date"])).days
+            if not 0 < ahead <= CALENDAR_DAYS:
+                errors.append(f"calendar[{i}].date {event['date']} 要在这一期之后的 {CALENDAR_DAYS} 天以内")
+        except ValueError:
+            errors.append(f"calendar[{i}].date 要写成 YYYY-MM-DD")
+        text(event.get("time"), f"calendar[{i}].time", "calendar.time")
         text(event.get("title"), f"calendar[{i}].title", "calendar.title")
         text(event.get("why"), f"calendar[{i}].why", "calendar.why")
 
@@ -391,6 +398,84 @@ def mood(vix: float) -> tuple[str, float, list[float]]:
     return label, position, [(cut - low) / (high - low) * 100 for cut in cuts]
 
 
+def mood_trend(values: list[float]) -> str:
+    """VIX 近三个月的走势。背景按心情的分界分色，标出最高的那天和现在。"""
+    floor, *cuts, _ = config.MOOD_SCALE
+    low, high = min(floor, min(values)), max(values) * 1.2
+    def top(value: float) -> float:
+        return (high - value) / (high - low) * 100
+    def left(index: int) -> float:
+        return index / (len(values) - 1) * 100
+    edges = [low, *(cut for cut in cuts if cut < high), high]
+    bands = "".join(f'<rect class="b{n}" x="0" y="{top(upper):.2f}" width="100" height="{top(lower) - top(upper):.2f}"/>'
+                    for n, (lower, upper) in enumerate(zip(edges, edges[1:]), 1))
+    ticks = "".join(f'<span style="top:{top(cut):.2f}%">{cut}</span>' for cut in edges[1:-1])
+    line = " ".join(f"{left(i):.2f},{top(value):.2f}" for i, value in enumerate(values))
+    peak = max(range(len(values)), key=values.__getitem__)
+    peak_mark = (f'<i class="dot" style="left:{left(peak):.2f}%;top:{top(values[peak]):.2f}%"></i>'
+                 f'<b class="peak" style="left:{max(12, min(88, left(peak))):.2f}%;top:{top(values[peak]):.2f}%">最高 {values[peak]:.1f}</b>'
+                 if peak != len(values) - 1 else "")
+    return (f'<figure class="vix"><figcaption>VIX 近三个月怎么走到这里</figcaption>'
+            f'<div class="vix-plot"><div class="vix-y" aria-hidden="true">{ticks}</div><div class="vix-area">'
+            f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="VIX 近三个月走势：从 {values[0]:.1f} 到 '
+            f'{values[-1]:.1f}，最高 {values[peak]:.1f}">{bands}<polyline points="{line}"/></svg>{peak_mark}'
+            f'<i class="dot now" style="left:100%;top:{top(values[-1]):.2f}%"></i></div></div>'
+            f'<div class="vix-ends"><span>三个月前 {values[0]:.1f}</span><span>现在 <b>{values[-1]:.1f}</b></span></div></figure>')
+
+
+def calendar_events(content: dict, market: dict, earlier: list[tuple[dict, dict]]) -> dict[str, list[dict]]:
+    """日期 → 那天的事。之后的日子用这一期写的；已经过去的日子，用那天之前最近一期写的预告。"""
+    days: dict[str, list[dict]] = {}
+    for issue, numbers in [*earlier, (content, market)]:
+        listed: dict[str, list[dict]] = {}
+        for event in issue["calendar"]:
+            if issue is content or event["date"] <= content["date"]:
+                listed.setdefault(event["date"], []).append(
+                    {"time": html.escape(event["time"]), "name": html.escape(plain(event["title"], numbers), quote=False),
+                     "title": rich(event["title"], numbers), "why": rich(event["why"], numbers)})
+        days.update(listed)
+    return days
+
+
+def month_table(session: str, events: dict[str, list[dict]]) -> str:
+    """月历：这一期所在的整个月，一周一行。事情排到了下个月，就接着往下画。
+    格子里只写时间和事件名；还没到的日子点一下，跳到下面清单里那一天。"""
+    today = date.fromisoformat(session)
+    first = today.replace(day=1)
+    next_month = (first + timedelta(days=31)).replace(day=1)
+    last = max(next_month - timedelta(days=1), *(date.fromisoformat(day) for day in events))
+    start = first - timedelta(days=first.weekday())
+    weeks = (last - start).days // 7 + 1
+    grid = [[start + timedelta(days=7 * week + n) for n in range(7)] for week in range(weeks)]
+    busy = {day.weekday() for week in grid for day in week if day.isoformat() in events}
+
+    def cell(day: date) -> str:
+        key = day.isoformat()
+        state = ["we"] if day.weekday() > 4 else []
+        state += ["now"] if day == today else ["past"] if day < today else []
+        state += ["out"] if day.month != today.month else []
+        label = f"{day.month}/{day.day}" if day.day == 1 or day == start else str(day.day)
+        closed = '<span class="shut">休市</span>' if key in config.MARKET_HOLIDAYS else ""
+        mark = "<small>本期</small>" if day == today else ""
+        todo = events.get(key, [])
+        shown = todo if len(todo) <= CELL_EVENTS else todo[:CELL_EVENTS - 1]
+        inner = "".join(f'<li><time>{event["time"]}</time> {event["name"]}</li>' for event in shown)
+        if len(todo) > len(shown):
+            inner += f'<li class="rest">还有 {len(todo) - len(shown)} 件</li>'
+        if inner:
+            inner = f"<ul>{inner}</ul>"
+            if day > today:
+                inner = f'<a href="#d-{key}" aria-label="{day.month} 月 {day.day} 日，{len(todo)} 件事，看详情">{inner}</a>'
+        return (f'<td class="{" ".join(state)}"><span class="d"><time datetime="{key}">{label}</time>{mark}</span>{closed}'
+                + inner + "</td>")
+
+    cols = "".join(f'<col class="{"slim" if n > 4 and n not in busy else "day"}">' for n in range(7))
+    heads = "".join(f'<th scope="col">{name}</th>' for name in WEEKDAYS)
+    rows = "".join(f'<tr>{"".join(cell(day) for day in week)}</tr>' for week in grid)
+    return (f'<table class="month"><caption>{today.year} 年 {today.month} 月</caption><colgroup>{cols}</colgroup>'
+            f'<thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table>')
+
+
 def wind_badge(wind: int) -> str:
     if wind == 0:
         return '<span class="wind flat">中性 <i></i><i></i><i></i></span>'
@@ -459,8 +544,8 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 
 
 def render_issue(content: dict, market: dict, number: int, root: str, previous: str | None, following: str | None,
-                 reviews_by_id: dict[str, dict], taught: dict[str, dict], is_home: bool = False) -> str:
-    """taught: 全站讲过的课，编号 → {"date", "title", "number"}。"""
+                 reviews_by_id: dict[str, dict], taught: dict[str, dict], earlier: list[tuple[dict, dict]], is_home: bool = False) -> str:
+    """taught: 全站讲过的课，编号 → {"date", "title", "number"}。earlier: 更早各期，月历里过去的日子从这里取。"""
     def r(text: str) -> str:
         return rich(text, market)
 
@@ -550,9 +635,15 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     lesson_more = f'<p class="more">{r(lesson["more"])}</p>' if lesson.get("more") else ""
     builds_on = "".join(f'<p class="more">{lesson_link(earlier, "先读")}</p>' for earlier in lesson.get("builds_on", []))
 
-    calendar = "".join(
-        f'<li><time>{html.escape(event["day"])}<small>{html.escape(event["when"])}</small></time>'
-        f'<div><b>{r(event["title"])}</b><p>{r(event["why"])}</p></div></li>' for event in content["calendar"])
+    events = calendar_events(content, market, earlier)
+    month = month_table(day, events)
+    def agenda_day(when: str) -> str:
+        there = date.fromisoformat(when)
+        rows = "".join(f'<div><b><time>{event["time"]}</time>{event["title"]}</b><p>{event["why"]}</p></div>' for event in events[when])
+        return (f'<li id="d-{when}"><time datetime="{when}">周{WEEKDAYS[there.weekday()]}<small>{there.month}/{there.day}</small></time>'
+                f'<div class="evs">{rows}</div></li>')
+
+    agenda = "".join(agenda_day(when) for when in sorted(events) if when > day)
 
     watch = "".join(
         f'<div class="w"><h3>{r(item["title"])}</h3><div class="pc"><div class="pro"><b>看好的理由</b>{r(item["pro"])}</div>'
@@ -669,6 +760,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     <div class="mood-head"><b>市场心情：{mood_label}</b><span>恐慌指数 VIX = {vix:.1f}</span></div>
     <div class="gauge" style="--c1:{cuts[0]:.1f}%;--c2:{cuts[1]:.1f}%;--c3:{cuts[2]:.1f}%"><i style="left:{mood_position:.1f}%">现在</i></div>
     <div class="gauge-lab" style="grid-template-columns:{" ".join(f"{w:.1f}%" for w in widths)}">{gauge_labels}</div>
+    {mood_trend(symbols[config.MOOD_SYMBOL]["spark"])}
     <p class="mood-note more">{r(content["mood_note"])}</p>
   </div>
   {quiet_box}
@@ -702,8 +794,9 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
 <section id="next">
   <h2>接下来看什么</h2>
-  <p class="sec-sub">时间为美东时间。</p>
-  <ol class="cal">{calendar}</ol>
+  <p class="sec-sub">时间为美东时间。月历看哪天有事，下面看为什么重要；点有事的日子会跳到那一天。</p>
+  {month}
+  <ol class="cal">{agenda}</ol>
 </section>
 
 {watch_section}
@@ -792,11 +885,12 @@ def build(root_dir: Path = ROOT, out_dir: Path | None = None) -> Path:
         target = out_dir / issue_path(content["date"])
         target.mkdir(parents=True)
         (target / "index.html").write_text(
-            render_issue(content, market, index + 1, "../../../", previous, following, judgments_by_id, taught), encoding="utf-8")
+            render_issue(content, market, index + 1, "../../../", previous, following, judgments_by_id, taught, issues[:index]),
+            encoding="utf-8")
     latest_content, latest_market = issues[-1]
     (out_dir / "index.html").write_text(
         render_issue(latest_content, latest_market, len(issues), "", days[-2] if len(days) > 1 else None, None, judgments_by_id,
-                     taught, is_home=True), encoding="utf-8")
+                     taught, issues[:-1], is_home=True), encoding="utf-8")
 
     def first_market(content: dict) -> dict:
         return next(market for other, market in issues if other is content)

@@ -39,10 +39,18 @@ def _early_correction(c): c["corrections"][0]["date"] = "2026-12-01"
 def _quiet_on_a_big_day(c): c["quiet"] = True
 def _double_percent_rate(c): c["tiles"]["^TNX"] = "收在 {{^TNX:last}}%。"   # 2026-12-14 VM 试跑真出过
 def _double_percent_move(c): c["summary"] = "标普 500 跌 {{^GSPC:d1|abs}}％。"
+def _event_already_past(c): c["calendar"][0]["date"] = "2026-12-11"
+def _event_too_far(c): c["calendar"][0]["date"] = "2027-02-14"
+def _event_date_as_words(c): c["calendar"][0]["date"] = "12/14 盘后"
+def _event_without_time(c): del c["calendar"][0]["time"]
 def _bad_figure(c): c["lesson"]["figure"][0]["rows"][0]["value"] = 140
 
 
 @pytest.mark.parametrize("mutate, expected", [
+    (_event_already_past, "calendar[1].date 2026-12-11 要在这一期之后的 14 天以内"),
+    (_event_too_far, "calendar[1].date 2027-02-14 要在"),
+    (_event_date_as_words, "calendar[1].date 要写成 YYYY-MM-DD"),
+    (_event_without_time, "calendar[1].time：必须是非空文字"),
     (_four_stories, "stories：要 1–3 条"),
     (_short_chain, "chain：要 3–5 条"),
     (_unknown_symbol, "行情里没有的代码 ZZZZ"),
@@ -110,7 +118,7 @@ def _quiet_issue(content, market):
     for key in ("stories", "stories_title", "impact", "long_view", "history", "movers_note", "lesson", "watch", "tiles", "corrections"):
         content.pop(key, None)
     content.update(quiet=True, judgments={"new": [], "reviews": []}, glossary=[],
-                   calendar=[{"day": "周二", "when": "12/15 8:30", "title": "生产者物价", "why": "工厂出厂价。"}])
+                   calendar=[{"date": "2026-12-15", "time": "8:30", "title": "生产者物价", "why": "工厂出厂价。"}])
     return content, market
 
 
@@ -161,6 +169,7 @@ def _second_issue(content, market):
     content["date"] = market["session_date"] = "2026-12-14"
     content["headline"] = "第二期的标题"
     content["corrections"] = []
+    content["calendar"] = content["calendar"][1:]  # 第一条就是 12/14 当天的事，已经过去
     content["lesson"].update(id="policy-rate", title="第二课的标题", builds_on=["rates-vs-growth"])
     content["stories"][0]["lesson"] = "rates-vs-growth"
     content["judgments"]["reviews"] = [{"id": "2026-12-11#1", "verdict": "对", "note": "利率收在 4.9%，没有回到 5%。"}]
@@ -202,6 +211,9 @@ def test_build_site(tmp_path, content, market, monkeypatch):
     assert first.count('<small class="tier">原始文件</small>') == 3
     assert "data-latest" not in home  # 每日发布没启用时不提示漏发
     assert (out / "archive/index.html").read_text(encoding="utf-8").index("第二期的标题") > 0
+    import re
+    links, rows = set(re.findall(r'href="#(d-[\d-]+)"', second)), set(re.findall(r'<li id="(d-[\d-]+)"', second))
+    assert links == rows == {"d-2026-12-15", "d-2026-12-16", "d-2026-12-17"}  # 月历上每个链接，清单里都有那一天
     for page in out.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         assert "{{" not in text and "[[" not in text, page
@@ -248,3 +260,55 @@ def test_content_without_market_file_is_refused(tmp_path, content, market):
     (tmp_path / "data" / "2026-12-11" / "market.json").unlink()
     with pytest.raises(build.ContentError, match="没有对应的行情文件"):
         build.build(tmp_path, tmp_path / "docs")
+
+
+def _cell(table, day):
+    """月历里某一天的那一格。"""
+    return next(cell for cell in table.split("<td")[1:] if f'datetime="{day}"' in cell)
+
+
+def test_month_table_puts_events_on_their_day():
+    event = {"time": "8:30", "name": "零售销售", "title": "零售销售", "why": "还在不在花钱。"}
+    table = build.month_table("2026-12-15", {"2026-12-16": [event], "2026-12-14": [event]})
+    assert table.count("<tr>") == 1 + 5 and table.count("<td") == 35  # 11/30 到 1/3，五周
+    assert "零售销售" in _cell(table, "2026-12-16") and "零售销售" not in _cell(table, "2026-12-17")
+    assert 'class="now"' in _cell(table, "2026-12-15") and 'class="past"' in _cell(table, "2026-12-14")
+    assert "休市" in _cell(table, "2026-12-25") and "休市" not in _cell(table, "2026-12-24")
+    assert table.count('class="slim"') == 2
+    weekend = build.month_table("2026-12-15", {"2026-12-20": [event]})
+    assert weekend.count('class="slim"') == 1  # 周日有事，那一列就不收窄
+
+
+def test_crowded_day_is_cut_short_but_links_to_everything():
+    def day(count): return [{"time": "盘后", "name": f"第{n}件", "title": "", "why": ""} for n in range(1, count + 1)]
+    four = _cell(build.month_table("2026-12-15", {"2026-12-17": day(4)}), "2026-12-17")
+    assert "第4件" in four and "还有" not in four
+    seven = _cell(build.month_table("2026-12-15", {"2026-12-17": day(7)}), "2026-12-17")
+    assert "第3件" in seven and "第4件" not in seven and "还有 4 件" in seven and 'href="#d-2026-12-17"' in seven
+    past = _cell(build.month_table("2026-12-15", {"2026-12-14": day(1)}), "2026-12-14")
+    assert "第1件" in past and "href" not in past  # 过去的日子不在清单里，不能链过去
+
+
+def test_month_table_runs_into_next_month():
+    event = {"time": "8:30", "name": "就业报告", "title": "就业报告", "why": "多了多少工作。"}
+    table = build.month_table("2026-12-30", {"2027-01-08": [event]})
+    assert "就业报告" in _cell(table, "2027-01-08") and ">1/1<" in _cell(table, "2027-01-01")
+
+
+def test_past_days_show_what_was_expected_before_them(content, market):
+    import copy
+    first, first_market = copy.deepcopy(content), copy.deepcopy(market)
+    second, second_market = _second_issue(content, market)
+    second["calendar"][0]["title"] = "第二期写的"  # 12/15
+    days = build.calendar_events(second, second_market, [(first, first_market)])
+    assert [event["title"] for event in days["2026-12-14"]] == ["甲骨文财报"]  # 已经过去，来自第一期
+    assert [event["title"] for event in days["2026-12-15"]] == ["第二期写的"]  # 还没到，只看这一期
+    assert len(days["2026-12-17"]) == 3
+
+
+def test_mood_trend_marks_peak_and_bands():
+    calm = build.mood_trend([12.0, 14.0, 13.0])
+    assert "最高 14.0" in calm and "现在 <b>13.0</b>" in calm and calm.count("<rect") == 2  # 最高 14 × 1.2 刚过 15
+    wild = build.mood_trend([14.0, 35.9, 25.4])
+    assert wild.count("<rect") == 4 and "最高 35.9" in wild
+    assert "最高" not in build.mood_trend([14.0, 20.0, 25.4]).split("</svg>")[1]  # 现在就是最高，不重复标

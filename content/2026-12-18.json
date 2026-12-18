@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-18",
+  "headline": "股市连涨三天，美光逆势跌 6%",
+  "summary": "标普 500 涨 {{^GSPC:d1|abs}}，一周涨 {{^GSPC:w1|abs}}；纳指 100 涨 {{^NDX:d1|abs}}。美光业绩指引没能让市场满意，跌 {{MU:d1|abs}}。Anthropic 周一加入纳指 100。",
+  "mood_note": "VIX 降到 {{^VIX:last}}，当天 {{^VIX:d1}}，一周 {{^VIX:w1}}。紧张情绪继续退。",
+  "stories_title": "今天最重要的三件事",
+  "tiles": {
+    "^GSPC": "连涨三天，一周 {{^GSPC:w1}}。离一年高点仍 {{^GSPC:from_hi}}。",
+    "^NDX": "一周 {{^NDX:w1}}。离一年高点仍 {{^NDX:from_hi}}。",
+    "^TNX": "财政部数据 4.98%，基本没动，仍在 5% 下方。",
+    "DX-Y.NYB": "涨 {{DX-Y.NYB:d1|abs}}，离一年高点只差 {{DX-Y.NYB:from_hi|abs}}。",
+    "CL=F": "当天 {{CL=F:d1}}，一周仍 {{CL=F:w1}}。",
+    "GC=F": "跌 {{GC=F:d1|abs}}，一周 {{GC=F:w1}}。今年 {{GC=F:ytd}}。"
+  },
+  "stories": [
+    {
+      "title": "股市连涨三天，美联储官员说利率还要升",
+      "tags": [
+        { "text": "大盘" },
+        { "text": "连涨三天", "kind": "good" },
+        { "text": "加息压力还在", "kind": "bad" }
+      ],
+      "what": "标普 500 涨 {{^GSPC:d1|abs}}，连涨三天，一周涨 {{^GSPC:w1|abs}}。美联社说，不少公司利润好于预期。嘉年华邮轮利润超预期，达登餐饮上调全年指引，两只都涨约 7%。雅虎财经引一位交易商的话，说这是周四势头的延续。同一天早上，纽约联储主席威廉姆斯说，AI 投资推高了物价，利率可能还要再高一些。",
+      "chain": [
+        "周四英伟达大涨，势头延续到周五",
+        "嘉年华利润超预期，达登上调指引，都涨约 7%",
+        "密歇根消费者信心升到 10 个月最高",
+        "标普 500 涨 {{^GSPC:d1|abs}}，一周涨 {{^GSPC:w1|abs}}"
+      ],
+      "chart": { "symbol": "^GSPC", "label": "标普 500" },
+      "extras": [
+        {
+          "label": "利率这一头",
+          "text": "威廉姆斯在 CNBC 上说，AI 带来的需求更强、更持久，意味着利率要更高一些。CNBC 说，期货市场估计 1 月再加息的概率约 85%。10 年期美债利率当天基本没动。"
+        },
+        {
+          "label": "白宫的看法相反",
+          "text": "白宫经济顾问哈塞特在 CNBC 上说，美联储官员可能“用力过猛”，还在用老一套的就业和通胀关系看利率。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "雅虎财经（周五收盘）",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html"
+        },
+        {
+          "name": "美联社（周五午盘）",
+          "url": "https://www.koreatimes.co.kr/world/20261219/us-stocks-are-drifting-higher-a-day-after-wall-streets-euphoric-rally",
+          "agency": "美联社"
+        },
+        {
+          "name": "CNBC（威廉姆斯谈利率）",
+          "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html"
+        },
+        {
+          "name": "CNBC（下周看什么）",
+          "url": "https://www.cnbc.com/2026/12/18/stock-market-week-ahead-santa-claus-rally-christmas-2026.html"
+        }
+      ]
+    },
+    {
+      "title": "美光指引只比预期高一点，股价跌 6%",
+      "tags": [
+        { "text": "科技" },
+        { "text": "存储芯片股下跌", "kind": "bad" }
+      ],
+      "what": "美光周四盘后公布的成绩超预期，周五却跌 {{MU:d1|abs}}。CNBC 说，原因是[[业绩指引]]只比预期高一点：本季收入预计 680 亿美元，上下浮动 15 亿；LSEG 统计的分析师预期是 676.4 亿。雅虎财经说，有些分析师原本盼着 700 亿以上。闪迪等存储股一起下跌。",
+      "chain": [
+        "美光预计本季收入 680 亿美元",
+        "只比分析师平均预期高一点，低于部分人的期望",
+        "美光跌 {{MU:d1|abs}}",
+        "雅虎财经：存储股闪迪跌约 6%"
+      ],
+      "chart": { "symbol": "MU", "label": "美光股价（美元）" },
+      "extras": [
+        {
+          "label": "公司怎么说",
+          "text": "美光 CEO 在 CNBC 上说，数据中心的需求比上季预计的还高，看不到供应什么时候能追上需求。CNBC 说，投资者担心的是 2027 年以后。"
+        },
+        {
+          "label": "跌了还是涨了很多",
+          "text": "跌了这一天，美光今年仍涨了 {{MU:ytd|abs}}。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "美光财报公告（含本季指引）",
+          "url": "https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm",
+          "primary": true
+        },
+        {
+          "name": "CNBC（盘中异动股）",
+          "url": "https://www.cnbc.com/2026/12/18/stocks-moving-the-most-today-live-updates.html"
+        },
+        {
+          "name": "CNBC（美光和市场的疑虑）",
+          "url": "https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html"
+        },
+        {
+          "name": "雅虎财经（周五收盘）",
+          "url": "https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html"
+        }
+      ],
+      "lesson": "expectations"
+    },
+    {
+      "title": "Anthropic 周一加入纳指 100，QQQ 要买入",
+      "tags": [
+        { "text": "指数" },
+        { "text": "和 QQQ 有关" }
+      ],
+      "what": "AI 公司 Anthropic 11 月 19 日上市。CNBC 说，它将在周一开盘前加入纳指 100，跟踪这个指数的基金（比如 QQQ）要买入它的股票。CNBC 引摩根大通估计，买盘约 187 亿美元；引一位分析师估计，它在指数里约占 2.4%。周五它涨了约 12%，市值第一次超过 2 万亿美元。",
+      "chain": [
+        "上市刚一个月，就被快速纳入纳指 100",
+        "跟踪指数的基金必须按比例买进",
+        "CNBC：纳入指数可能是周五涨约 12% 的原因之一",
+        "持有 QQQ 的人，将间接持有 Anthropic"
+      ],
+      "extras": [
+        {
+          "label": "换出去的是谁",
+          "text": "CNBC 说，这次调整中 CoreWeave 被移出纳指 100。"
+        },
+        {
+          "label": "说明",
+          "text": "本站的文字由 Anthropic 的 AI 模型 Claude 写成。这里只讲事实，不评价这只股票。"
+        }
+      ],
+      "sources": [
+        {
+          "name": "CNBC（Anthropic 将加入纳指 100）",
+          "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html"
+        },
+        {
+          "name": "CNBC（Anthropic 市值过 2 万亿）",
+          "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html"
+        }
+      ]
+    }
+  ],
+  "impact": [
+    {
+      "name": "大盘（标普 500、QQQ）",
+      "wind": 1,
+      "points": [
+        "连涨三天，一周涨 {{^GSPC:w1|abs}}，紧张情绪退了不少。",
+        "美联储官员仍说利率要更高，借钱成本没降。"
+      ],
+      "more": [
+        "从周一起，QQQ 里会多一只 Anthropic。"
+      ]
+    },
+    {
+      "name": "科技股",
+      "wind": 0,
+      "points": [
+        "美光指引没让市场满意，存储芯片股下跌。",
+        "英伟达涨 {{NVDA:d1|abs}}，一周涨 {{NVDA:w1|abs}}。"
+      ],
+      "more": [
+        "科技板块一周涨 {{XLK:w1|abs}}，但离一年高点仍 {{XLK:from_hi}}。"
+      ]
+    }
+  ],
+  "long_view": "这一周标普 500 涨了 {{^GSPC:w1|abs}}，但离一年高点还差 {{^GSPC:from_hi|abs}}。CNBC 引一位投资主管的话，说要等 AI 和芯片股重新走稳，大盘才算健康。这里只讲处境，不是买卖建议。",
+  "history": {
+    "facts": ["spx_week", "spx_drawdown"],
+    "note": "一周大涨之后，一个月后的表现和平时差不多。离高点有一段距离时，一个月后上涨的时候比平时多，一年后略差于平时。"
+  },
+  "movers_note": "11 个行业全部上涨，通信服务领先，医疗涨得最少。",
+  "lesson": {
+    "id": "guidance",
+    "title": "成绩很好，为什么还看“指引”？",
+    "intro": "股价看的是将来。公司报完上个季度，还会说刚开始的这个季度预计卖多少，这叫业绩指引。美光这次的指引只比平均预期高一点，比一部分人的期望低。",
+    "figure": [
+      {
+        "title": "美光本季收入（十亿美元）",
+        "rows": [
+          { "label": "分析师平均预期", "value": 67.64, "of": 70 },
+          { "label": "美光的指引", "value": 68, "of": 70 },
+          { "label": "部分分析师的期望", "value": 70, "of": 70 }
+        ],
+        "note": "指引只比平均预期高约 0.5%"
+      }
+    ],
+    "more": "美光上季收入 636.1 亿美元，超过预期，股价仍跌了 6%。CNBC 说，原因在指引。成绩说的是过去，指引说的是接下来。",
+    "takeaway": "财报要看接下来的指引，不只看过去的成绩。",
+    "builds_on": ["expectations"]
+  },
+  "calendar": [
+    {
+      "date": "2026-12-21",
+      "time": "盘前",
+      "title": "Anthropic 加入纳指 100",
+      "why": "跟踪纳指 100 的基金（包括 QQQ）会持有它。"
+    },
+    {
+      "date": "2026-12-22",
+      "time": "10:00",
+      "title": "谘商会消费者信心",
+      "why": "问老百姓对经济看法的调查，12 月数据。"
+    },
+    {
+      "date": "2026-12-23",
+      "time": "8:30",
+      "title": "PCE 物价、GDP 终值",
+      "why": "11 月 PCE 是美联储最看重的物价数据；GDP 是三季度的最终数。"
+    },
+    {
+      "date": "2026-12-23",
+      "time": "8:30",
+      "title": "耐用品订单",
+      "why": "11 月企业买设备等大件的订单。"
+    },
+    {
+      "date": "2026-12-24",
+      "time": "13:00",
+      "title": "美股提前收盘",
+      "why": "平安夜只交易半天。"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "全天",
+      "title": "圣诞节休市",
+      "why": "纽交所和纳斯达克都不开门。"
+    }
+  ],
+  "watch": [
+    {
+      "title": "利率会不会继续往上",
+      "pro": "白宫经济顾问说，按近六个月算，CPI 通胀只有 1.9%。",
+      "con": "纽约联储主席说利率要更高；CNBC 说市场估计 1 月加息的概率约 85%。",
+      "next": "12 月 23 日的 11 月 PCE 物价。"
+    },
+    {
+      "title": "AI 股的反弹能不能持续",
+      "pro": "英伟达一周涨 {{NVDA:w1|abs}}，美光说数据中心需求比预计的还高。",
+      "con": "美光指引没让市场满意，CNBC 说投资者担心 2027 年以后。",
+      "next": "下周芯片股能否跑赢标普 500。"
+    }
+  ],
+  "judgments": {
+    "new": [
+      { "text": "标普 500 在 12 月 31 日收盘时高于 12 月 18 日的收盘价 7301.33 点。" },
+      { "text": "到 12 月 31 日，美光没有一天收盘高于 12 月 17 日的 859.81 美元。" }
+    ],
+    "reviews": [
+      {
+        "id": "2026-12-11#1",
+        "verdict": "无法判断",
+        "note": "总 PPI 和预期一样，核心 0.4% 高于预期 0.2%，条件不全成立。利率最高 4.99%。"
+      },
+      {
+        "id": "2026-12-14#2",
+        "verdict": "对",
+        "note": "按财政部数据，12 月 18 日 10 年期 4.98%，2 年期 4.81%。"
+      },
+      {
+        "id": "2026-12-15#1",
+        "verdict": "对",
+        "note": "这几天跌得最深是 12 月 15 日，离一年高点 −17.6%。今天 {{^NDX:from_hi}}。"
+      }
+    ]
+  },
+  "glossary": [
+    { "term": "业绩指引", "def": "公司自己预测接下来一个季度能卖多少、赚多少。" }
+  ],
+  "missing": [
+    "经济日历和财报日历（12 月 21 日到 25 日）没拿到，日历里的条目是另外查的"
+  ],
+  "verification": {
+    "independent": true,
+    "checked": 58,
+    "fixed": 13,
+    "unconfirmed": []
+  }
+}

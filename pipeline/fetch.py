@@ -120,16 +120,23 @@ def summarize(bars: list[tuple[date, float]], session: date) -> dict | None:
     }
 
 
-def fetch_treasury(session: date) -> dict | None:
-    """财政部的国债利率，取 2 年和 10 年，最近 6 个交易日。"""
-    text = http_get(config.TREASURY_CURVE.format(year=session.year)).decode("utf-8", "replace")
+def fetch_treasury(session: date) -> list[dict]:
+    """财政部的 2 年和 10 年国债利率，最近一年，从早到晚。"""
     rows = []
-    for row in csv.DictReader(io.StringIO(text)):
-        day = datetime.strptime(row["Date"], "%m/%d/%Y").date()
-        if day <= session and row.get("2 Yr") and row.get("10 Yr"):
-            rows.append({"date": day.isoformat(), "y2": float(row["2 Yr"]), "y10": float(row["10 Yr"])})
-    rows.sort(key=lambda r: r["date"])
-    return {"rows": rows[-6:]} if rows else None
+    for year in (session.year - 1, session.year):
+        text = http_get(config.TREASURY_CURVE.format(year=year)).decode("utf-8", "replace")
+        for row in csv.DictReader(io.StringIO(text)):
+            day = datetime.strptime(row["Date"], "%m/%d/%Y").date()
+            if session - timedelta(days=366) <= day <= session and row.get("2 Yr") and row.get("10 Yr"):
+                rows.append({"date": day.isoformat(), "y2": float(row["2 Yr"]), "y10": float(row["10 Yr"])})
+    return sorted(rows, key=lambda r: r["date"])
+
+
+def treasury_summary(rows: list[dict], session: date) -> dict | None:
+    """用财政部的数算 10 年期利率这一格，免得数值用一家、涨跌用另一家。财政部当天的数还没出就返回 None，照旧用 Yahoo。"""
+    if not rows or rows[-1]["date"] != session.isoformat():
+        return None
+    return summarize([(date.fromisoformat(row["date"]), row["y10"]) for row in rows], session)
 
 
 # ── 新闻头条 ──────────────────────────────────────────────────────────
@@ -309,6 +316,18 @@ def history_lines(facts: list[dict]) -> list[str]:
     return out
 
 
+def arc_lines(issues: list[dict]) -> list[str]:
+    """上一次写到哪：把还没完结的剧情线原样给写稿员，让他接着写。"""
+    out = ["", "### 连续剧情，上次写到这里（接着更新，`id` 不能改；结束了也要再写一次并标 `closed`）"]
+    last = next((issue for issue in reversed(issues) if issue.get("arcs")), None)
+    if last is None:
+        return out + ["- 还没有写过。这一期开头，按 `WRITING.md` 的“连续剧情”一节来定。"]
+    for arc in last["arcs"]:
+        if not arc.get("closed"):
+            out += [f"（{last['date']} 写的）", "```json", json.dumps(arc, ensure_ascii=False, indent=1), "```"]
+    return out
+
+
 def curriculum_lines(curriculum: dict, issues: list[dict]) -> list[str]:
     taught = {issue["lesson"]["id"]: issue["date"] for issue in issues if issue.get("lesson")}
     out = ["", "### 课程大纲（`lesson.id` 从没讲过的里面选；优先选靠前的阶段，并且要和今天的新闻有关）"]
@@ -382,6 +401,7 @@ def write_materials(session: date, market: dict, headlines: list[dict], calendar
         out += [f"- `{item['id']}` {item['text']}" for item in pending] or ["- （没有）"]
     else:
         out.append("这是第一期。")
+    out += arc_lines(issues)
     out += curriculum_lines(curriculum, issues)
     return "\n".join(out) + "\n"
 
@@ -421,7 +441,13 @@ def main() -> int:
         return 2
 
     try:
-        treasury = fetch_treasury(session)
+        rows = fetch_treasury(session)
+        treasury = {"rows": rows[-6:]} if rows else None
+        official = treasury_summary(rows, session)
+        if official:
+            symbols["^TNX"] = official
+        else:
+            missing.append("财政部当天的 10 年期利率还没公布，体温表用的是 Yahoo 的数，可能差 1 个基点")
     except Exception as error:
         treasury = None
         missing.append(f"国债利率（财政部）：{type(error).__name__}")

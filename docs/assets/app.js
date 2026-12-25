@@ -6,8 +6,8 @@
     try{localStorage.setItem('tyd-mode',s?'skim':'full')}catch(e){}}
   skim.addEventListener('click',function(){setMode(true)});
   full.addEventListener('click',function(){setMode(false)});
-  // 默认速读；读者选过“完整”就记住
-  try{if(localStorage.getItem('tyd-mode')==='full')setMode(false)}catch(e){}
+  // 新版式默认完整，旧版式默认速读；读者自己选过就照他选的
+  try{var saved=localStorage.getItem('tyd-mode');if(saved)setMode(saved!=='full')}catch(e){}
   }
 
   // 首页：最新一期之后已经过了完整的交易日，就提示还没更新

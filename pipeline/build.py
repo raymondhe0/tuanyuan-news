@@ -37,6 +37,10 @@ LIMITS = {
     "lesson.title": 26, "lesson.intro": 90, "lesson.more": 100, "lesson.takeaway": 34,
     "calendar.time": 8, "calendar.title": 20, "calendar.why": 48, "watch.title": 24, "watch.side": 60, "watch.next": 44,
     "judgment": 50, "glossary.def": 44, "history.note": 70, "correction": 140, "unconfirmed": 80,
+    "promise": 60, "puzzle.title": 32, "puzzle.lead": 120, "gap.label": 30, "why.claim": 36, "why.for": 100, "why.against": 100,
+    "slogan": 16, "quiz.question": 40, "quiz.setup": 130, "quiz.answer": 150, "puzzle.test": 120, "you_title": 32,
+    "arc.name": 26, "arc.now": 80, "arc.event": 34, "arc.next": 70, "arcs_title": 32,
+    "lesson.step": 44, "lesson.fair": 120, "lesson.question": 50, "take.label": 8, "take.text": 50,
 }
 
 
@@ -46,6 +50,20 @@ def load_curriculum() -> dict:
 
 def curriculum_lessons(curriculum: dict) -> dict[str, dict]:
     return {lesson["id"]: {**lesson, "stage": stage["name"]} for stage in curriculum["stages"] for lesson in stage["lessons"]}
+
+
+def new_layout(content: dict) -> bool:
+    """这一期用新版式吗：从 LAYOUT_SINCE 起，不平静的日子都用；更早的只要写了 puzzle 也算。"""
+    return "puzzle" in content or (not content.get("quiet") and str(content.get("date", "")) >= config.LAYOUT_SINCE)
+
+
+def strings(value) -> list[str]:
+    """内容里所有给读者看的文字，不含链接。"""
+    if isinstance(value, dict):
+        return [text for key, item in value.items() if key not in ("url", "corrections", "verification") for text in strings(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in strings(item)]
+    return [value] if isinstance(value, str) else []
 
 
 def source_tier(source: dict) -> str:
@@ -125,8 +143,8 @@ def plain(text: str, market: dict) -> str:
 # ── 检查内容文件 ──────────────────────────────────────────────────────
 
 def validate(content: dict, market: dict, known_judgments: set[str], taught: dict[str, str] | None = None,
-             lessons: dict[str, dict] | None = None) -> list[str]:
-    """taught: 更早各期讲过的课（编号 → 日期）。lessons: 课程大纲（编号 → 课）。"""
+             lessons: dict[str, dict] | None = None, open_arcs: set[str] | None = None) -> list[str]:
+    """taught: 更早各期讲过的课（编号 → 日期）。lessons: 课程大纲（编号 → 课）。open_arcs: 上一期还没完结的剧情线。"""
     errors: list[str] = []
     terms_used: set[str] = set()
     taught = taught or {}
@@ -163,6 +181,22 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
             return []
         return value
 
+    def check_sources(value, where: str) -> None:
+        for j, source in enumerate(items(value, where, 1, 4), 1):
+            text(source.get("name"), f"{where}[{j}].name")
+            if not str(source.get("url", "")).startswith(("https://", "http://")):
+                errors.append(f"{where}[{j}].url 必须是 http(s) 链接")
+            if "agency" in source and source["agency"] not in config.WIRE_AGENCIES:
+                errors.append(f"{where}[{j}].agency 只能是 {config.WIRE_AGENCIES}")
+        if isinstance(value, list) and value and all(source_tier(source) == "other" for source in value):
+            errors.append(f"{where}：没有一个是原始文件或主流媒体。换更可靠的出处；找不到，这件事就不该写")
+
+    def heading(value, where: str, limit_key: str) -> None:
+        text(value, where, limit_key)
+        if isinstance(value, str) and value.strip(" ：:。") in config.EMPTY_TITLES:
+            errors.append(f"{where}：“{value}”是空标题，要写成一句说出结论的话")
+
+    fresh = new_layout(content)
     if content.get("date") != market["session_date"]:
         errors.append(f"date 是 {content.get('date')}，行情是 {market['session_date']}")
     text(content.get("headline"), "headline", "headline")
@@ -176,7 +210,8 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
         if not quiet or symbol in tiles:
             text(tiles.get(symbol), f"tiles[{symbol}]（{name}）", "tile")
 
-    for i, story in enumerate(items(content.get("stories", [] if quiet else None), "stories", 0 if quiet else 1, 1 if quiet else 3), 1):
+    for i, story in enumerate(items(content.get("stories", [] if quiet or fresh else None), "stories", 0 if quiet or fresh else 1,
+                                         1 if quiet else 2 if fresh else 3), 1):
         where = f"stories[{i}]"
         text(story.get("title"), f"{where}.title", "story.title")
         text(story.get("what"), f"{where}.what", "story.what")
@@ -194,16 +229,83 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
             text(chart.get("label"), f"{where}.chart.label")
             if chart.get("symbol") not in market["symbols"]:
                 errors.append(f"{where}.chart.symbol {chart.get('symbol')} 不在行情里")
-        for j, source in enumerate(items(story.get("sources"), f"{where}.sources", 1, 4), 1):
-            text(source.get("name"), f"{where}.sources[{j}].name")
-            if not str(source.get("url", "")).startswith(("https://", "http://")):
-                errors.append(f"{where}.sources[{j}].url 必须是 http(s) 链接")
-            if "agency" in source and source["agency"] not in config.WIRE_AGENCIES:
-                errors.append(f"{where}.sources[{j}].agency 只能是 {config.WIRE_AGENCIES}")
-        if isinstance(story.get("sources"), list) and all(source_tier(source) == "other" for source in story["sources"]):
-            errors.append(f"{where}.sources：没有一个是原始文件或主流媒体。换更可靠的出处；找不到，这件事就不该写")
+        check_sources(story.get("sources"), f"{where}.sources")
         if "lesson" in story and story["lesson"] not in taught and story["lesson"] != content.get("lesson", {}).get("id"):
             errors.append(f"{where}.lesson {story['lesson']} 还没讲过，不能链接过去")
+
+    if fresh:
+        text(content.get("promise"), "promise", "promise")
+        heading(content.get("you_title"), "you_title", "you_title")
+        puzzle = content.get("puzzle") or {}
+        heading(puzzle.get("title"), "puzzle.title", "puzzle.title")
+        for j, paragraph in enumerate(items(puzzle.get("lead"), "puzzle.lead", 1, 3), 1):
+            text(paragraph, f"puzzle.lead[{j}]", "puzzle.lead")
+        if "gap" in puzzle:
+            gap = puzzle["gap"]
+            text(gap.get("label"), "puzzle.gap.label", "gap.label")
+            text(gap.get("unit"), "puzzle.gap.unit")
+            numbers = [gap.get("expected"), gap.get("actual")]
+            if not all(isinstance(n, (int, float)) and not isinstance(n, bool) and n >= 0 for n in numbers) or max(numbers) == 0:
+                errors.append("puzzle.gap 的 expected 和 actual 要是不小于 0 的数字，不能都是 0")
+        for j, why in enumerate(items(puzzle.get("explanations"), "puzzle.explanations", 2, 3), 1):
+            text(why.get("claim"), f"puzzle.explanations[{j}].claim", "why.claim")
+            text(why.get("for"), f"puzzle.explanations[{j}].for", "why.for")
+            text(why.get("against"), f"puzzle.explanations[{j}].against", "why.against")
+        text(puzzle.get("slogan"), "puzzle.slogan", "slogan")
+        quiz = puzzle.get("quiz") or {}
+        text(quiz.get("question"), "puzzle.quiz.question", "quiz.question")
+        text(quiz.get("setup"), "puzzle.quiz.setup", "quiz.setup")
+        text(quiz.get("answer"), "puzzle.quiz.answer", "quiz.answer")
+        text(puzzle.get("test"), "puzzle.test", "puzzle.test")
+        check_sources(puzzle.get("sources"), "puzzle.sources")
+
+        heading(content.get("arcs_title"), "arcs_title", "arcs_title")
+        seen: set[str] = set()
+        for i, arc in enumerate(items(content.get("arcs"), "arcs", 2, 4), 1):
+            where = f"arcs[{i}]"
+            if not re.fullmatch(r"[a-z0-9-]+", str(arc.get("id", ""))) or arc["id"] in seen:
+                errors.append(f"{where}.id 要用小写字母、数字和连字符，不能重复")
+            seen.add(arc.get("id"))
+            if arc.get("closed", False) not in (True, False):
+                errors.append(f"{where}.closed 只能是 true 或 false")
+            heading(arc.get("name"), f"{where}.name", "arc.name")
+            text(arc.get("now"), f"{where}.now", "arc.now")
+            text(arc.get("next"), f"{where}.next", "arc.next")
+            days = []
+            for j, event in enumerate(items(arc.get("events"), f"{where}.events", 2, 4), 1):
+                text(event.get("text"), f"{where}.events[{j}].text", "arc.event")
+                try:
+                    days.append(date.fromisoformat(str(event.get("date"))))
+                except ValueError:
+                    errors.append(f"{where}.events[{j}].date 要写成 YYYY-MM-DD")
+            if days != sorted(days):
+                errors.append(f"{where}.events 要按日期从早到晚排")
+            if days and days[-1] > date.fromisoformat(market["session_date"]):
+                errors.append(f"{where}.events 只写已经发生的事，还没发生的写进 next")
+            check_sources(arc.get("sources"), f"{where}.sources")
+        for arc_id in sorted((open_arcs or set()) - seen):
+            errors.append(f"arcs：上一期的剧情线 {arc_id} 不见了。接着写；结束了就再写一次，并标 \"closed\": true")
+
+        for i, item in enumerate(items(content.get("take"), "take", 2, 3), 1):
+            text(item.get("label"), f"take[{i}].label", "take.label")
+            text(item.get("text"), f"take[{i}].text", "take.text")
+        if "watch" in content:
+            errors.append("watch：新版式不再单列清单，把值得跟的事写进 arcs")
+        lesson_now = content.get("lesson") or {}
+        text(lesson_now.get("fair"), "lesson.fair", "lesson.fair")
+        text(lesson_now.get("question"), "lesson.question", "lesson.question")
+        for j, step in enumerate(items(lesson_now.get("steps", []), "lesson.steps", 0, 6), 1):
+            text(step.get("when"), f"lesson.steps[{j}].when")
+            text(step.get("text"), f"lesson.steps[{j}].text", "lesson.step")
+        if "sources" in lesson_now:
+            check_sources(lesson_now["sources"], "lesson.sources")
+        everything = "\n".join(strings(content))
+        for phrase in config.BANNED_PHRASES:
+            if phrase in everything:
+                errors.append(f"出现了“{phrase}”：空话就删掉，指代就换成东西本来的名字")
+        for ticker in config.EXCLUDED_TICKERS:
+            if re.search(rf"\b{ticker}\b", json.dumps(content.get("arcs", []), ensure_ascii=False)):
+                errors.append(f"arcs 里出现了 {ticker}，不能有它")
 
     skip_impact = quiet and "impact" not in content
     for i, block in enumerate(items([] if skip_impact else content.get("impact"), "impact", 0 if skip_impact else 2, 2), 1):
@@ -266,7 +368,7 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
         text(event.get("title"), f"calendar[{i}].title", "calendar.title")
         text(event.get("why"), f"calendar[{i}].why", "calendar.why")
 
-    for i, item in enumerate(items(content.get("watch", [] if quiet else None), "watch", 0 if quiet else 1, 3), 1):
+    for i, item in enumerate(items(content.get("watch", [] if quiet or fresh else None), "watch", 0 if quiet or fresh else 1, 3), 1):
         text(item.get("title"), f"watch[{i}].title", "watch.title")
         text(item.get("pro"), f"watch[{i}].pro", "watch.side")
         text(item.get("con"), f"watch[{i}].con", "watch.side")
@@ -543,6 +645,62 @@ def page(title: str, body: str, root: str, description: str, active: str = "", s
 '''
 
 
+def puzzle_section(puzzle: dict, r, source_line) -> str:
+    """今天的矛盾：预期和实际的差距图、几种解释和各自的弱点、口号、让读者先猜的题、以后怎么检验。"""
+    gap_box = ""
+    if puzzle.get("gap"):
+        gap = puzzle["gap"]
+        expected, actual, unit = gap["expected"], gap["actual"], html.escape(gap["unit"])
+        top, difference = max(expected, actual), round(abs(actual - expected), 4)
+        step = " 个百分点" if unit == "%" else unit
+        said = f"实际比预期{'高' if actual > expected else '低'} {difference:g}{step}，这个差距才是新消息。" if difference else "实际和预期一样，没有新消息。"
+        gap_box = (f'<div class="gapbar"><h3>{r(gap["label"])}</h3>'
+                   f'<div>大家原本以为 <b>{expected:g}{unit}</b><i style="width:{expected / top * 100:.1f}%"></i></div>'
+                   f'<div>实际公布 <b>{actual:g}{unit}</b><i class="real" style="width:{actual / top * 100:.1f}%"></i></div><p>{said}</p></div>')
+    lead = "".join(f"<p>{r(paragraph)}</p>" for paragraph in puzzle["lead"])
+    whys = "".join(f'<li><b>{r(why["claim"])}</b><p>{r(why["for"])}</p><p class="more"><b>说不通的地方：</b>{r(why["against"])}</p></li>'
+                   for why in puzzle["explanations"])
+    quiz = puzzle["quiz"]
+    return f'''<section id="puzzle">
+  <h2>{r(puzzle["title"])}</h2>
+  {gap_box}
+  <div class="box">{lead}
+    <ol class="whys">{whys}</ol>
+    <p class="slogan">{r(puzzle["slogan"])}</p>
+    <p><b>以后怎么分辨：</b>{r(puzzle["test"])}</p>
+    <p class="src">来源：{source_line(puzzle["sources"])}</p>
+  </div>
+  <div class="box quiz"><h3>轮到你：{r(quiz["question"])}</h3><p>{r(quiz["setup"])}</p>
+    <details class="guess"><summary>先猜，再看答案</summary><p>{r(quiz["answer"])}</p></details></div>
+</section>'''
+
+
+def arcs_section(content: dict, r, source_line) -> str:
+    """连续剧情：每条线走到哪一步、最近几件事、下一个转折点。"""
+    def day(value: str) -> str:
+        when = date.fromisoformat(value)
+        return f'<time datetime="{value}">{when.month}/{when.day}</time>'
+
+    def timeline(arc: dict) -> str:
+        return "".join(f'<li>{day(event["date"])}<span>{r(event["text"])}</span></li>' for event in arc["events"])
+
+    arcs = "".join(
+        f'<article class="arc" id="arc-{arc["id"]}"><h3>{r(arc["name"])}{"<small>完结</small>" if arc.get("closed") else ""}</h3><p>{r(arc["now"])}</p>'
+        f'<ol class="more">{timeline(arc)}</ol>'
+        f'<p class="next"><b>{"结局：" if arc.get("closed") else "下一个转折点："}</b>{r(arc["next"])}</p>'
+        f'<p class="src">来源：{source_line(arc["sources"])}</p></article>' for arc in content["arcs"])
+    return f'''<section id="arcs">
+  <h2>{r(content["arcs_title"])}</h2>
+  <p class="sec-sub">这些事会影响市场好几个月，每期只更新走到哪一步。</p>
+  <div class="arcs">{arcs}</div>
+</section>'''
+
+
+def take_section(take: list[dict], r) -> str:
+    rows = "".join(f'<p><b>{r(item["label"])}：</b>{r(item["text"])}</p>' for item in take)
+    return f'<section id="take"><h2>读完这一期，你带走这{"零一两三"[len(take)]}样</h2><div class="box">{rows}</div></section>'
+
+
 def render_issue(content: dict, market: dict, number: int, root: str, previous: str | None, following: str | None,
                  reviews_by_id: dict[str, dict], taught: dict[str, dict], earlier: list[tuple[dict, dict]], is_home: bool = False) -> str:
     """taught: 全站讲过的课，编号 → {"date", "title", "number"}。earlier: 更早各期，月历里过去的日子从这里取。"""
@@ -576,6 +734,11 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
             + (f'<p class="tile-cap">{r(content["tiles"][symbol])}</p>' if symbol in content.get("tiles", {}) else "")
             + "</article>")
 
+    def source_line(entries: list[dict]) -> str:
+        return " · ".join(f'<a href="{html.escape(source["url"])}" rel="noopener">{html.escape(source["name"])}</a>'
+                          f'{tier_marks[source_tier(source)]}' for source in entries)
+
+    fresh = new_layout(content)
     stories = []
     def lesson_link(lesson_id: str, label: str) -> str:
         there = taught[lesson_id]
@@ -588,8 +751,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
         chain = "".join(f"<li>{r(step)}</li>" for step in story["chain"])
         extras = "".join(f'<p class="more"><span class="lab">{html.escape(extra["label"])}</span>{r(extra["text"])}</p>'
                          for extra in story.get("extras", []))
-        sources = " · ".join(f'<a href="{html.escape(source["url"])}" rel="noopener">{html.escape(source["name"])}</a>'
-                             f'{tier_marks[source_tier(source)]}' for source in story["sources"])
+        sources = source_line(story["sources"])
         related = f'<p class="more">{lesson_link(story["lesson"], "相关的课")}</p>' if story.get("lesson") else ""
         stories.append(f'''<article class="story">
       <div class="story-head"><span class="rank">{index}</span><div><h3>{r(story["title"])}</h3><div class="tags">{tags}</div></div></div>
@@ -635,6 +797,12 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     lesson_more = f'<p class="more">{r(lesson["more"])}</p>' if lesson.get("more") else ""
     builds_on = "".join(f'<p class="more">{lesson_link(earlier, "先读")}</p>' for earlier in lesson.get("builds_on", []))
 
+    lesson_steps = ('<ol class="days">' + "".join(f'<li><b>{html.escape(step["when"])}</b><span>{r(step["text"])}</span></li>'
+                                                  for step in lesson["steps"]) + "</ol>") if lesson.get("steps") else ""
+    lesson_fair = f'<p><b>公平地说：</b>{r(lesson["fair"])}</p>' if lesson.get("fair") else ""
+    lesson_question = f'<p class="ask">想一想：{r(lesson["question"])}</p>' if lesson.get("question") else ""
+    lesson_sources = f'<p class="src">来源：{source_line(lesson["sources"])}</p>' if lesson.get("sources") else ""
+
     events = calendar_events(content, market, earlier)
     month = month_table(day, events)
     def agenda_day(when: str) -> str:
@@ -669,7 +837,8 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
     missing = content.get("missing", [])
     missing_box = ('<div class="gap"><b>今天没拿到的：</b>' + "；".join(html.escape(note) for note in missing) + "</div>") if missing else ""
-    stories_title = content.get("stories_title", f"今天最重要的{'一二三'[max(len(stories), 1) - 1]}件事")
+    default_title = f"{'另外' if fresh else '今天最重要的'}{'一二三'[max(len(stories), 1) - 1]}件事"
+    stories_title = content.get("stories_title", default_title)
     quiet = content.get("quiet", False)
     quiet_box = '<div class="quiet"><b>平静的一天。</b>今天没有需要你知道的大事，下面是例行的数字。没事的日子，什么都不做通常就是对的。</div>' if quiet else ""
     corrections = content.get("corrections", [])
@@ -692,7 +861,9 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     verification_line = (f'<p class="checked"><b>发布前的核对：</b>{who}逐条查了 {check["checked"]} 处事实，'
                          f'改了 {check["fixed"]} 处。{unconfirmed}</p>')
 
-    chips = [("#gist", "一句话", True), ("#numbers", "体温表", True), ("#stories", "大事", bool(stories)),
+    chips = [("#gist", "一句话", True), ("#puzzle", "今天的矛盾", True), ("#you", "对你", bool(impact)), ("#arcs", "连续剧情", True),
+             ("#stories", "另外的事", bool(stories)), ("#lesson", "今日一课", bool(lesson)), ("#numbers", "体温表", True),
+             ("#next", "日历", True), ("#take", "带走什么", True)] if fresh else [("#gist", "一句话", True), ("#numbers", "体温表", True), ("#stories", "大事", bool(stories)),
              ("#you", "对你", bool(impact)), ("#history", "历史", bool(history)), ("#movers", "谁涨谁跌", True),
              ("#lesson", "今日一课", bool(lesson)), ("#next", "日历", True), ("#watch", "清单", bool(watch))]
     chip_links = "".join('<a href="%s"%s>%s</a>' % (href, ' class="on"' if href == "#gist" else "", label)
@@ -707,7 +878,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <div class="stories">{"".join(stories)}</div>
 </section>''' if stories else ""
     you_section = f'''<section id="you">
-  <h2>对你意味着什么</h2>
+  <h2>{r(content.get("you_title", "对你意味着什么"))}</h2>
   <p class="sec-sub">按“主要持有大盘和科技股”的情况来说。</p>
   <div class="impact">{"".join(impact)}</div>
   {long_view}
@@ -716,7 +887,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <p class="eyebrow">今日一课 · 第 {taught[lesson["id"]]["number"]} 课 · {html.escape(taught[lesson["id"]]["stage"])}</p>
   <h2>{r(lesson["title"])}</h2>
   <div class="lesson-grid">
-    <div><p>{r(lesson["intro"])}</p>{lesson_more}<p class="takeaway">{r(lesson["takeaway"])}</p>{builds_on}
+    <div><p>{r(lesson["intro"])}</p>{lesson_steps}{lesson_more}{lesson_fair}<p class="takeaway">{r(lesson["takeaway"])}</p>{lesson_question}{builds_on}{lesson_sources}
       <p class="more"><a class="lesson-ref" href="{root}lessons/index.html">看整份课程大纲</a></p></div>
     {figure}
   </div>
@@ -733,6 +904,37 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <div class="log">{review_items}{log_new}</div>
 </section>''' if review_items or log_new else ""
 
+    numbers_section = f'''<section id="numbers">
+  <h2>市场体温表</h2>
+  <p class="sec-sub">六个数字看全局。右上角是当天的变化，曲线是近三个月。</p>
+  <div class="tiles">{"".join(tiles)}</div>
+</section>'''
+    movers_section = f'''<section id="movers">
+  <h2>谁涨谁跌</h2>
+  <p class="sec-sub">{movers_note}</p>
+  <div class="two">
+    <div class="panel"><h3>11 个行业，当天涨跌</h3>{"".join(sectors)}</div>
+    <div class="panel"><h3>大科技股</h3>
+      <table><thead><tr><th>公司</th><th>当天</th><th>一周</th><th>离一年高点</th></tr></thead><tbody>{stocks}</tbody></table>
+    </div>
+  </div>
+</section>'''
+    next_section = f'''<section id="next">
+  <h2>接下来看什么</h2>
+  <p class="sec-sub">时间为美东时间。月历看哪天有事，下面看为什么重要；点有事的日子会跳到那一天。</p>
+  {month}
+  <ol class="cal">{agenda}</ol>
+</section>'''
+    promise = f'<p class="promise">{r(content["promise"])}</p>' if fresh else ""
+    if fresh:
+        # 最重要的在前，后面删掉也不影响；结尾兑现开头的承诺
+        sections = [puzzle_section(content["puzzle"], r, source_line), you_section, arcs_section(content, r, source_line),
+                    stories_section, lesson_section, history_section, numbers_section, movers_section, next_section,
+                    log_section, take_section(content["take"], r), glossary_section]
+    else:
+        sections = [numbers_section, stories_section, you_section, history_section, movers_section, lesson_section,
+                    next_section, watch_section, log_section, glossary_section]
+
     body = f'''<div class="wrap">
   <div class="dateline">
     <span><b>{date_label(day)}</b> · 第 {number} 期 · 美股收盘后</span>
@@ -745,7 +947,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
       {chip_links}
     </nav>
     <div class="mode" role="group" aria-label="读法">
-      <button type="button" id="m-skim" aria-pressed="true">速读</button><button type="button" id="m-full" aria-pressed="false">完整</button>
+      <button type="button" id="m-skim" aria-pressed="{"false" if fresh else "true"}">速读</button><button type="button" id="m-full" aria-pressed="{"true" if fresh else "false"}">完整</button>
     </div>
   </div>
 </div>
@@ -756,6 +958,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   {corrections_box}
   <h1>{r(content["headline"])}</h1>
   <p>{r(content["summary"])}</p>
+  {promise}
   <div class="mood">
     <div class="mood-head"><b>市场心情：{mood_label}</b><span>恐慌指数 VIX = {vix:.1f}</span></div>
     <div class="gauge" style="--c1:{cuts[0]:.1f}%;--c2:{cuts[1]:.1f}%;--c3:{cuts[2]:.1f}%"><i style="left:{mood_position:.1f}%">现在</i></div>
@@ -767,51 +970,14 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   {missing_box}
 </section>
 
-<section id="numbers">
-  <h2>市场体温表</h2>
-  <p class="sec-sub">六个数字看全局。右上角是当天的变化，曲线是近三个月。</p>
-  <div class="tiles">{"".join(tiles)}</div>
-</section>
-
-{stories_section}
-
-{you_section}
-
-{history_section}
-
-<section id="movers">
-  <h2>谁涨谁跌</h2>
-  <p class="sec-sub">{movers_note}</p>
-  <div class="two">
-    <div class="panel"><h3>11 个行业，当天涨跌</h3>{"".join(sectors)}</div>
-    <div class="panel"><h3>大科技股</h3>
-      <table><thead><tr><th>公司</th><th>当天</th><th>一周</th><th>离一年高点</th></tr></thead><tbody>{stocks}</tbody></table>
-    </div>
-  </div>
-</section>
-
-{lesson_section}
-
-<section id="next">
-  <h2>接下来看什么</h2>
-  <p class="sec-sub">时间为美东时间。月历看哪天有事，下面看为什么重要；点有事的日子会跳到那一天。</p>
-  {month}
-  <ol class="cal">{agenda}</ol>
-</section>
-
-{watch_section}
-
-{log_section}
-
-{glossary_section}
-
+{"".join(section + chr(10) * 2 for section in sections if section)}
 {verification_line}
 
 </main>
 </div>'''
     stamp = f'<p>数据截至 {day} 美股收盘，抓取于美东时间 {market["fetched_at"][:16].replace("T", " ")}。</p>'
     return page(f"{plain(content['headline'], market)} · {config.SITE_NAME}", body, root, plain(content["summary"], market),
-                "home" if is_home else "", stamp, "skim", latest=day if is_home else "")
+                "home" if is_home else "", stamp, "" if fresh else "skim", latest=day if is_home else "")
 
 
 def list_page(title: str, intro: str, inner: str, root: str, active: str) -> str:
@@ -835,17 +1001,19 @@ def load_issues(root_dir: Path) -> list[tuple[dict, dict]]:
 
 def check_all(issues: list[tuple[dict, dict]], only: str | None = None) -> dict[str, list[str]]:
     """逐期检查。known 和 taught 只包含更早各期的判断编号和讲过的课，所以不能回看还没发生的判断，也不能重复讲课。"""
-    problems, known, taught = {}, set(), {}
+    problems, known, taught, open_arcs = {}, set(), {}, set()
     lessons = curriculum_lessons(load_curriculum())
     for content, market in issues:
         day = content.get("date", "?")
         if only is None or only == day:
-            errors = validate(content, market, known, taught, lessons)
+            errors = validate(content, market, known, taught, lessons, open_arcs)
             if errors:
                 problems[day] = errors
         known |= {f"{day}#{n}" for n in range(1, len(content.get("judgments", {}).get("new", [])) + 1)}
         if (content.get("lesson") or {}).get("id"):
             taught.setdefault(content["lesson"]["id"], day)
+        if content.get("arcs"):      # 平静的一天可以不写，剧情线留给下一期接
+            open_arcs = {arc.get("id") for arc in content["arcs"] if not arc.get("closed")}
     return problems
 
 

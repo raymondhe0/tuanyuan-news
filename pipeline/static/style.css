@@ -382,3 +382,27 @@ h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
   .month .past li,.month .now li{background:var(--muted)}
   .vix-area{height:120px}
 }
+
+/* 新版式：今天的矛盾、连续剧情、带走什么 */
+.hero .promise{border-top:2px solid var(--ink);padding-top:12px;color:var(--ink)}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.box p{margin:0 0 12px;max-width:40em} .box>p:last-child{margin-bottom:0}
+.box h3{margin:0 0 10px;font-size:18px;line-height:1.45}
+.gapbar{display:grid;gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 14px;font-size:15px}
+.gapbar h3{margin:0;font-size:15px} .gapbar p{margin:0;color:var(--muted)}
+.gapbar b{float:right;font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+.gapbar i{display:block;clear:both;height:24px;border-radius:6px;background:var(--line)} .gapbar i.real{background:var(--accent)}
+.whys{padding-left:1.4em;margin:14px 0} .whys li{margin-bottom:12px} .whys p{margin:4px 0 0}
+.box .slogan{font-family:var(--font-display);font-weight:900;font-size:clamp(26px,6vw,36px);line-height:1.35;margin:22px 0 14px;color:var(--accent)}
+.quiz{margin-top:14px}
+.guess summary{cursor:pointer;padding:10px 0 4px;font-weight:700;color:var(--accent)} .guess p{margin:8px 0 0}
+.arcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.arc{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.arc h3{margin:0 0 6px;font-size:17px;line-height:1.45} .arc h3 small{margin-left:8px;color:var(--muted);font-size:12.5px}
+.arc p{margin:0} .arc ol{list-style:none;margin:12px 0;padding:0}
+.arc li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:10px;padding:5px 0;font-size:15px}
+.arc time{color:var(--muted);font-variant-numeric:tabular-nums}
+.arc .next{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:15px} .arc .src{margin-top:10px}
+.lesson .days{list-style:none;padding:0;margin:14px 0}
+.lesson .days li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
+.lesson .ask{font-weight:700} .lesson .src,.lesson .src a{color:inherit} .lesson .src{opacity:.75;border-top-color:color-mix(in srgb,var(--bg) 35%,transparent)}

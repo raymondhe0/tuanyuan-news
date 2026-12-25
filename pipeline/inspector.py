@@ -49,7 +49,8 @@ SCHEMA = {
 
 def source_urls(content: dict) -> list[str]:
     """稿子里引用的全部链接，去重，保持顺序。"""
-    urls = [source.get("url") for story in content.get("stories") or [] for source in story.get("sources") or []]
+    blocks = [content.get("puzzle"), *(content.get("arcs") or []), *(content.get("stories") or []), content.get("lesson")]
+    urls = [source.get("url") for block in blocks for source in (block or {}).get("sources") or []]
     return list(dict.fromkeys(url for url in urls if url))
 
 

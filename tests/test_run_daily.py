@@ -80,9 +80,9 @@ def test_problem_goes_back_to_writer_then_is_rechecked(desk):
 def test_writer_cannot_approve_its_own_draft(desk):
     # 反例：稿子里写着 independent true，检查员一直说有错，就是不能发
     bad = [finding("must")]
-    desk.reports = [report_for(desk.draft, bad) for _ in range(3)]
+    desk.reports = [report_for(desk.draft, bad) for _ in range(run_daily.config.MAX_FIX_ROUNDS + 1)]
     assert "仍有 1 处必须改" in run_daily.inspect_and_fix(SESSION)[0]
-    assert len(desk.fixes) == 2
+    assert len(desk.fixes) == run_daily.config.MAX_FIX_ROUNDS
 
 
 def test_blocks_without_a_report_or_when_build_check_fails(desk):

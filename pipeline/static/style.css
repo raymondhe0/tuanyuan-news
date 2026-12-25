@@ -406,3 +406,5 @@ h2.stage small{font-size:13px;font-weight:500;color:var(--muted)}
 .lesson .days{list-style:none;padding:0;margin:14px 0}
 .lesson .days li{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
 .lesson .ask{font-weight:700} .lesson .src,.lesson .src a{color:inherit} .lesson .src{opacity:.75;border-top-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+#puzzle>h2,#take>h2{margin-bottom:14px}
+#numbers .mood{margin-top:14px}

@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 from datetime import date, timedelta
+from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -238,6 +239,9 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
         heading(content.get("you_title"), "you_title", "you_title")
         puzzle = content.get("puzzle") or {}
         heading(puzzle.get("title"), "puzzle.title", "puzzle.title")
+        if isinstance(puzzle.get("title"), str) and isinstance(content.get("headline"), str):
+            if SequenceMatcher(None, puzzle["title"], content["headline"]).ratio() > 0.7:
+                errors.append("puzzle.title：和 headline 几乎一样。大标题提出问题，这里写更进一步的话，比如最说得通的解释")
         for j, paragraph in enumerate(items(puzzle.get("lead"), "puzzle.lead", 1, 3), 1):
             text(paragraph, f"puzzle.lead[{j}]", "puzzle.lead")
         if "gap" in puzzle:
@@ -904,10 +908,18 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <div class="log">{review_items}{log_new}</div>
 </section>''' if review_items or log_new else ""
 
+    mood_box = f'''<div class="mood">
+    <div class="mood-head"><b>市场心情：{mood_label}</b><span>恐慌指数 VIX = {vix:.1f}</span></div>
+    <div class="gauge" style="--c1:{cuts[0]:.1f}%;--c2:{cuts[1]:.1f}%;--c3:{cuts[2]:.1f}%"><i style="left:{mood_position:.1f}%">现在</i></div>
+    <div class="gauge-lab" style="grid-template-columns:{" ".join(f"{w:.1f}%" for w in widths)}">{gauge_labels}</div>
+    {mood_trend(symbols[config.MOOD_SYMBOL]["spark"])}
+    <p class="mood-note more">{r(content["mood_note"])}</p>
+  </div>'''
     numbers_section = f'''<section id="numbers">
   <h2>市场体温表</h2>
   <p class="sec-sub">六个数字看全局。右上角是当天的变化，曲线是近三个月。</p>
   <div class="tiles">{"".join(tiles)}</div>
+  {mood_box if fresh else ""}
 </section>'''
     movers_section = f'''<section id="movers">
   <h2>谁涨谁跌</h2>
@@ -959,13 +971,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
   <h1>{r(content["headline"])}</h1>
   <p>{r(content["summary"])}</p>
   {promise}
-  <div class="mood">
-    <div class="mood-head"><b>市场心情：{mood_label}</b><span>恐慌指数 VIX = {vix:.1f}</span></div>
-    <div class="gauge" style="--c1:{cuts[0]:.1f}%;--c2:{cuts[1]:.1f}%;--c3:{cuts[2]:.1f}%"><i style="left:{mood_position:.1f}%">现在</i></div>
-    <div class="gauge-lab" style="grid-template-columns:{" ".join(f"{w:.1f}%" for w in widths)}">{gauge_labels}</div>
-    {mood_trend(symbols[config.MOOD_SYMBOL]["spark"])}
-    <p class="mood-note more">{r(content["mood_note"])}</p>
-  </div>
+  {"" if fresh else mood_box}
   {quiet_box}
   {missing_box}
 </section>

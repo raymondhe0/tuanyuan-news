@@ -58,6 +58,7 @@ def _no_question(c): del c["lesson"]["question"]
 def _no_fair(c): del c["lesson"]["fair"]
 def _one_take(c): c["take"].pop()
 def _pointing_back(c): c["puzzle"]["test"] = "看前者还是后者。"
+def _same_title(c): c["headline"], c["puzzle"]["title"] = "特朗普说会签芯片管制法，英伟达仍收涨", "特朗普说会签芯片管制法，英伟达却收涨"   # 2026-12-24 试写真出过
 def _three_stories(c): c["stories"] = c["stories"] * 3
 
 
@@ -68,7 +69,7 @@ def _three_stories(c): c["stories"] = c["stories"] * 3
     (_future_event, "只写已经发生的事"), (_events_out_of_order, "要按日期从早到晚排"), (_same_arc_twice, "不能重复"),
     (_arc_without_source, "arcs[1].sources：要 1–4 条"), (_ticker_in_arc, "arcs 里出现了 GOOGL"), (_watch_again, "不再单列清单"),
     (_no_question, "lesson.question"), (_no_fair, "lesson.fair"), (_one_take, "take：要 2–3 条"),
-    (_pointing_back, "出现了“前者”"), (_three_stories, "stories：要 0–2 条"),
+    (_pointing_back, "出现了“前者”"), (_same_title, "和 headline 几乎一样"), (_three_stories, "stories：要 0–2 条"),
 ])
 def test_bad_new_layout_is_caught(fresh, market, mutate, expected):
     mutate(fresh)
@@ -86,6 +87,7 @@ def test_page_answers_first_and_pays_off_last(fresh, market):
     page = build.render_issue(fresh, market, 1, "", None, None, {}, taught, [])
     order = [page.index(f'id="{name}"') for name in ("gist", "puzzle", "you", "arcs", "stories", "lesson", "numbers", "next", "take")]
     assert order == sorted(order)
+    assert page.index('class="mood"') > page.index('id="numbers"')
     assert "实际比预期高 0.1 个百分点，这个差距才是新消息" in page and 'style="width:97.1%"' in page
     assert '<body class="">' in page and "值得留意的方向" not in page
     assert page.index("先猜，再看答案") < page.index("跌了。好消息只比预期好一点")

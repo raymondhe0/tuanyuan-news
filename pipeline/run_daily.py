@@ -1,10 +1,11 @@
 """无人值守跑一期：在 VM 上由 cron 每个交易日调用一次。
 
-  git pull → fetch → claude -p "/daily-brief"（写稿、独立核对、生成网页）→ 把关 → 提交推送
+  git pull → fetch → 写稿员（/daily-brief）→ 检查员（inspector）⇄ 写稿员改（/fix-brief）→ 提交推送
 
-Claude 只写内容、生成网页，不碰 git。提交和推送由这个脚本做，而且只在两关都过了才做：
-内容文件通过 `build --check`，并且 `verification.independent` 是 true（独立核对做过了）。
-过不了就不发，文件留在 VM 上。当晚 GitHub 上的漏发检查会开 issue，GitHub 发邮件给仓库主人。
+写稿员和检查员是两个互相看不见的 Claude 进程。写稿员只写内容，检查员只读不写，都不碰 git。
+提交和推送由这个脚本做，而且只在两关都过了才做：内容文件通过 `build --check`，
+并且检查员最后一次检查没有“必须改”的问题、每个来源都打开过。核对记录由脚本填，写稿员填的不算。
+过不了就不发，稿子移到 data/<日期>/blocked.json，免得跟着下一期上线。当晚 GitHub 上的漏发检查会开 issue，GitHub 发邮件给仓库主人。
 
 用法:
   python3 -m pipeline.run_daily            # cron 用这个
@@ -20,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import config
+from . import config, inspector
 
 ROOT = Path(__file__).resolve().parent.parent
 FETCH_RETRY_WAIT = 600            # fetch 失败后等 10 分钟再试一次
@@ -34,7 +35,7 @@ def log(message: str) -> None:
 
 def run(cmd: list[str], timeout: int | None = None) -> subprocess.CompletedProcess:
     log("$ " + " ".join(cmd))
-    result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
     for stream in (result.stdout, result.stderr):
         if stream.strip():
             print(stream.rstrip(), flush=True)
@@ -47,16 +48,75 @@ def parse_fetch(stdout: str) -> tuple[str | None, str | None]:
     return (session.group(1) if session else None, status.group(1) if status else None)
 
 
-def publish_blockers(content: dict | None, check_passed: bool) -> list[str]:
-    """发布前的两关。返回没过的原因，空列表表示可以发。"""
-    if content is None:
-        return ["内容文件没写出来"]
-    reasons = []
-    if not check_passed:
-        reasons.append("build --check 没通过")
-    if (content.get("verification") or {}).get("independent") is not True:
-        reasons.append("verification.independent 不是 true，独立核对没做或没记上")
-    return reasons
+def ask_claude(prompt: str) -> None:
+    try:
+        run(["claude", "-p", "--model", config.CLAUDE_MODEL, prompt], timeout=CLAUDE_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        log(f"claude 超过 {CLAUDE_TIMEOUT // 60} 分钟没跑完，已中止")
+
+
+def load_content(path: Path) -> dict | None:
+    """读内容文件。没写出来或写坏了都返回 None。"""
+    try:
+        content = json.loads(path.read_text(encoding="utf-8"))
+        return content if isinstance(content, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def build_check(session: str) -> bool:
+    return run([sys.executable, "-m", "pipeline.build", "--check", session]).returncode == 0
+
+
+def fix_prompt(session: str, problems: list[str], suggestions: list[str]) -> str:
+    lines = [f"/fix-brief {session}", "", "必须改：", *[f"- {p}" for p in problems or ["没有"]],
+             "", "建议改，或没能确认：", *[f"- {p}" for p in suggestions or ["没有"]]]
+    return "\n".join(lines)
+
+
+def inspect_and_fix(session: str) -> list[str]:
+    """检查、退回去改、再检查。返回最后还没过的原因，空列表表示可以发。"""
+    path = ROOT / "content" / f"{session}.json"
+    previous, checked, fixed = None, 0, 0
+    for round_no in range(config.MAX_FIX_ROUNDS + 1):
+        content = load_content(path)
+        if content is None:
+            return ["内容文件没写出来，或者不是合格的 JSON"]
+        if not build_check(session):
+            return ["build --check 没通过"]
+        log(f"检查员开始第 {round_no + 1} 次检查，来源 {len(inspector.source_urls(content))} 个")
+        report = inspector.inspect(session, content, previous)
+        if report is None:
+            return ["检查员没交回合格的报告"]
+        (ROOT / "data" / session / f"inspection-{round_no + 1}.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+        problems, suggestions = inspector.must_fix(content, report), inspector.suggestions(report)
+        checked = max(checked, report["checked"])
+        log(f"检查员查了 {report['checked']} 处：必须改 {len(problems)}，建议或没能确认 {len(suggestions)}")
+        for item in problems + suggestions:
+            print(f"  - {item}", flush=True)
+        # 只有建议时，也给写稿员改一次的机会；之后只剩建议就放行
+        if not problems and (round_no > 0 or not suggestions):
+            content["verification"] = inspector.verification(report, checked, fixed)
+            path.write_text(json.dumps(content, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            return [] if build_check(session) else ["填完核对记录后 build --check 没通过"]
+        if round_no == config.MAX_FIX_ROUNDS:
+            return [f"改了 {config.MAX_FIX_ROUNDS} 轮，检查员仍有 {len(problems)} 处必须改"]
+        fixed = max(fixed, len(problems))      # 没改好的会重复出现，不能累加
+        previous = problems + suggestions
+        ask_claude(fix_prompt(session, problems, suggestions))
+        if problems and load_content(path) == content:
+            return [f"写稿员一处都没改，检查员有 {len(problems)} 处必须改"]
+    raise AssertionError("走不到这里")
+
+
+def set_aside(session: str) -> None:
+    """没通过的稿子移出 content/，免得下一次被当成“已经写过”，或跟着下一期上线。"""
+    path = ROOT / "content" / f"{session}.json"
+    if path.exists():
+        target = ROOT / "data" / session / "blocked.json"
+        path.replace(target)
+        log(f"稿子移到 {target.relative_to(ROOT)}")
 
 
 def main() -> int:
@@ -84,18 +144,13 @@ def main() -> int:
         log("没发布：看不懂 fetch 的输出")
         return 1
 
-    try:
-        run(["claude", "-p", "--model", config.CLAUDE_MODEL, CLAUDE_PROMPT], timeout=CLAUDE_TIMEOUT)
-    except subprocess.TimeoutExpired:
-        log(f"claude 超过 {CLAUDE_TIMEOUT // 60} 分钟没跑完，已中止")
-
-    content_path = ROOT / "content" / f"{session}.json"
-    content = json.loads(content_path.read_text(encoding="utf-8")) if content_path.exists() else None
-    check_passed = content is not None and run([sys.executable, "-m", "pipeline.build", "--check", session]).returncode == 0
-    blockers = publish_blockers(content, check_passed)
+    ask_claude(CLAUDE_PROMPT)
+    blockers = inspect_and_fix(session)
     if blockers:
         log("没发布：" + "；".join(blockers))
+        set_aside(session)
         return 1
+    content = load_content(ROOT / "content" / f"{session}.json")
     if run([sys.executable, "-m", "pipeline.build"]).returncode != 0:
         log("没发布：生成网站失败")
         return 1

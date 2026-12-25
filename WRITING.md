@@ -120,15 +120,14 @@
 
 ## 核对记录
 
-写完后要做独立核对（步骤见 `.claude/commands/daily-brief.md` 和 `VERIFY.md`），结果记在内容文件里：
+检查员另开一个进程做（见 `VERIFY.md`），记录由脚本按它的报告填。写稿时照抄这个临时值：
 
 ```json
-"verification": {"independent": true, "checked": 62, "fixed": 21, "unconfirmed": ["没能确认的事，一句话"]}
+"verification": {"independent": false, "checked": 1, "fixed": 0}
 ```
 
-- `independent`：核对是不是由另一个不知道写作过程的会话做的。没法另开会话、只能自己核对时写 `false`，页面会如实显示。
-- `checked` 核对了多少处事实，`fixed` 改了多少处。照核对员报的数写，不要估。
-- `unconfirmed`：核对员确认不了、但你仍然留在页面上的说法，最多 5 条。确认不了又不重要的，直接删掉正文里的那句。
+- 脚本填的 `checked` 是检查员查过的事实数，`fixed` 是退回来改过的“必须改”问题数。
+- `unconfirmed` 是检查员确认不了、但仍留在页面上的说法，最多 5 条。确认不了又不重要的，直接从正文删掉。
 
 ## 更正
 

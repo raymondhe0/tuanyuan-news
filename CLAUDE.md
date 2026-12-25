@@ -24,5 +24,5 @@
 - 改完跑 `python3 -m pytest -q`，再跑 `python3 -m pipeline.build` 并看一眼生成的页面。
 - 测试不许联网。新加的检查要配一个故意写错的反例。
 - `docs/` 是生成出来的，不要手改。
-- 增删文件后同步更新 `README.md` 的目录表。
+- 增删文件后同步更新 `README.md` 的目录表。改了流程，同步更新 `README.md` 的流程图、步骤表和“还要改进的地方”。
 - 没有用户明确同意，不要 push，不要改域名或 GitHub Pages 设置。

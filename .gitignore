@@ -4,3 +4,5 @@ __pycache__/
 data/*/materials.md
 data/*/headlines.json
 trial_runs/
+data/*/inspection-*.json
+data/*/blocked.json

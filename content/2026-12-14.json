@@ -1,115 +1,81 @@
 {
   "date": "2026-12-14",
-  "headline": "科技股领跌，标普 500 离高点跌超 10%",
-  "summary": "标普 500 跌 {{^GSPC:d1|abs}}，纳指 100 跌 {{^NDX:d1|abs}}，芯片和大型科技股领跌。收盘后甲骨文公布财报，云收入涨 80%，好于预期。",
-  "mood_note": "VIX 收在 {{^VIX:last}}，一个月涨了 {{^VIX:m1|abs}}。大家愿意花更多钱买“下跌保险”。",
-  "stories_title": "今天最重要的两件事",
-  "tiles": {
-    "^GSPC": "早盘上涨后转跌。离一年高点 {{^GSPC:from_hi}}，跌破了 10%。",
-    "^NDX": "芯片和大型科技股一起下跌。当天 {{^NDX:d1}}，离一年高点 {{^NDX:from_hi}}。",
-    "^TNX": "回落到 {{^TNX:last}}。和 2 年期只差 0.14 个百分点，一周前差 0.22。",
-    "DX-Y.NYB": "一年来的最高位。本周四英国、欧洲央行议息。",
-    "CL=F": "上周五大跌后小幅回稳。一个月 {{CL=F:m1}}。",
-    "GC=F": "一天 {{GC=F:d1}}。美元走强，市场担心美联储还要加息。"
-  },
-  "stories": [
+  "rewritten": "2026-12-25",
+  "corrections": [
     {
-      "title": "科技股领跌，标普 500 离一年高点跌超 10%",
-      "tags": [
-        {
-          "text": "科技"
-        },
-        {
-          "text": "AI 资金担忧",
-          "kind": "bad"
-        }
-      ],
-      "what": "周一股市早盘上涨，随后转跌。英伟达跌 {{NVDA:d1|abs}}，微软跌 {{MSFT:d1|abs}}，Meta 跌 {{META:d1|abs}}。路透说，市场对英伟达[[出口管制]]合规的疑问没有消散，商务部长卢特尼克周四要去参议院，说明商务部在中国拿到英伟达先进芯片这件事上的责任。此前，英伟达投资的数据中心公司 Nscale 因融资没到位，暂停了西弗吉尼亚州一座数据中心的建设。",
-      "chain": [
-        "英伟达出口管制的疑问未消，Nscale 融资没到位",
-        "我们的推断：市场担心 AI 建设的钱接不上",
-        "芯片和大型科技股一起下跌",
-        "纳指 100 跌 {{^NDX:d1|abs}}，标普 500 离一年高点 {{^GSPC:from_hi}}"
-      ],
-      "chart": {
-        "symbol": "^GSPC",
-        "label": "标普 500"
-      },
-      "extras": [
-        {
-          "label": "原因不明的部分",
-          "text": "Meta 跌得最多，但路透的报道没提它，我们也没查到可靠的解释。"
-        },
-        {
-          "label": "为什么和你有关",
-          "text": "这几家公司在标普 500 和 QQQ 里占的份量大，它们一跌，指数就跟着跌。"
-        }
-      ],
-      "sources": [
-        {
-          "name": "路透（周一收盘）",
-          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-muted-ai-111120884.html",
-          "agency": "路透"
-        }
-      ]
+      "date": "2026-12-25",
+      "text": "原稿说甲骨文盘后一度涨约 6%，出处写的是 CNBC。CNBC 的报道只说盘后上涨，没有给幅度；路透写的是盘后涨 2.6%。现在改用路透的数。"
     },
     {
-      "title": "甲骨文云收入涨 80%，但花钱更凶",
-      "tags": [
-        {
-          "text": "科技"
-        },
-        {
-          "text": "好于预期",
-          "kind": "good"
-        },
-        {
-          "text": "现金流为负",
-          "kind": "warn"
-        }
-      ],
-      "what": "周一收盘后，甲骨文公布截至 11 月底的季度财报：总收入 221 亿美元，增长 38%；云收入 143 亿美元，增长 80%，都高于分析师预期。现金却很紧：这个季度建设花了 308 亿美元，经营只赚回 64 亿，[[自由现金流]]是负 244 亿。客户已签、还没交付的合同（[[未交付合同]]）6380 亿美元，比上季度少了约 4%，低于预期。",
-      "chain": [
-        "甲骨文云收入涨 80%，高于分析师预期",
-        "说明大公司租 AI 算力的需求还在",
-        "但自由现金流是负 244 亿美元",
-        "常规交易涨 {{ORCL:d1|abs}}，盘后一度涨约 6%"
-      ],
-      "chart": {
-        "symbol": "ORCL",
-        "label": "甲骨文股价（美元）"
-      },
-      "extras": [
-        {
-          "label": "市场料到了吗",
-          "text": "财报是收盘后才发的，周一的涨跌还没反映它。盘后涨约 6% 是 CNBC 报的，正式反应看周二。甲骨文今年仍跌 {{ORCL:ytd|abs}}。"
-        },
-        {
-          "label": "要留意的另一面",
-          "text": "收入好于预期，但未交付合同比上季度少了，现金流也是大额负数。"
-        }
-      ],
-      "sources": [
-        {
-          "name": "甲骨文财报公告",
-          "url": "https://www.prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
-          "primary": true
-        },
-        {
-          "name": "CNBC",
-          "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html"
-        }
-      ],
-      "lesson": "capex"
+      "date": "2026-12-25",
+      "text": "黄金：原稿说当天下跌是因为美元走强、市场担心美联储还要加息，这个说法没有出处。现在改为没查到可靠的原因。"
     }
   ],
+  "headline": "标普 500 离高点跌超 10%，今天这一跌不怪利率",
+  "summary": "路透给的原因都和 AI 有关：英伟达出口管制的疑问没消，它投资的 Nscale 因融资没到位停工。10 年期利率几乎没动。盘后甲骨文云收入涨 80%，但这一季花的是赚的近 5 倍。",
+  "mood_note": "VIX 收在 {{^VIX:last}}，一个月涨了 {{^VIX:m1|abs}}。大家愿意花更多钱买“下跌保险”。",
+  "promise": "读完这一期，你会多一个本领：科技股大跌时，先看利率动没动，再查 AI 的钱接不接得上。",
+  "puzzle": {
+    "title": "利率几乎没动，芯片股跌 3%：这次怕的是 AI 的钱",
+    "lead": [
+      "上一期讲过：10 年期利率越低，越远的钱越值钱，科技股越占便宜。今天 10 年期利率 4.86%，比上周五只低 0.02 个百分点，几乎没动。科技股却领跌：纳指 100 跌 {{^NDX:d1|abs}}，半导体 ETF 跌 {{SMH:d1|abs}}。",
+      "利率几乎没动，就解释不了科技股多跌的那一截，得另找原因。路透给的原因都和 AI 有关：英伟达的[[出口管制]]疑问，和建 AI 数据中心的钱。",
+      "标普 500 跌 {{^GSPC:d1|abs}}，离一年高点 {{^GSPC:from_hi}}，跌破了[[回调]]的门槛。"
+    ],
+    "explanations": [
+      {
+        "claim": "AI 建设的钱接不上",
+        "for": "路透列了这条：英伟达投资的 Nscale 因融资没到位停工；英伟达上周在补交的报告里首次提示 AI 融资风险。路透说芯片股指数跌 3.1%。",
+        "against": "Nscale 是 12 月 9 日开始停工的，不是今天的新消息，周五芯片股还反弹了。最烧钱的甲骨文，常规交易反而涨 {{ORCL:d1|abs}}。"
+      },
+      {
+        "claim": "英伟达自己的麻烦",
+        "for": "英伟达跌 3.1%，是拖累标普 500 最多的一只。路透说出口管制的疑问没消，商务部长卢特尼克周四要去参议院解释。",
+        "against": "Meta 跌 {{META:d1|abs}}，微软跌 {{MSFT:d1|abs}}，和英伟达的出口管制没有直接关系。路透说银行股也跌了 2.3%。"
+      },
+      {
+        "claim": "大跌之后，卖的人还没卖完",
+        "for": "上周四标普 500 跌 2.91%，周五只反弹 0.28%。今天三大指数都跌超 1%，跌的不只是科技股。",
+        "against": "这是我们的推断，没有来源这么说。它什么涨跌都能解释，也就没法检验。"
+      }
+    ],
+    "slogan": "利率没动，就去查钱包",
+    "quiz": {
+      "question": "利率降了一截，科技股那天会涨吗？",
+      "setup": "2025 年 1 月 27 日，10 年期美债利率从上个交易日的 4.63% 降到 4.53%，一天降了 0.1 个百分点。按“利率降、科技股占便宜”的道理，你猜那天纳斯达克综合指数涨还是跌？",
+      "answer": "跌了 3.1%，英伟达跌近 17%。中国公司 DeepSeek 说，它用低得多的成本做出了能和美国巨头比的大模型，市场开始怀疑 AI 还要不要花那么多钱买芯片。利率是降了，但很可能也是被同一场 AI 恐慌吓得资金躲进国债。压过利率的是 AI 自己的账。"
+    },
+    "test": "12 月 17 日看两件事：卢特尼克在参议院作证，美光盘后财报。利率不动、芯片股随这两件事大起大落，前两种解释更站得住；10 年期利率重回 5% 以上科技股才跌，说明还是利率。",
+    "sources": [
+      {
+        "name": "路透（周一收盘）",
+        "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-muted-ai-111120884.html",
+        "agency": "路透"
+      },
+      {
+        "name": "甲骨文财报公告",
+        "url": "https://www.prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
+        "primary": true
+      },
+      {
+        "name": "美联社（2025 年 1 月 28 日）",
+        "url": "https://finance.yahoo.com/news/asia-shares-mixed-us-tech-035042922.html",
+        "agency": "美联社"
+      },
+      {
+        "name": "财政部国债利率（2025 年）",
+        "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv"
+      }
+    ]
+  },
+  "you_title": "今天的逆风不是利率，是 AI 的钱",
   "impact": [
     {
       "name": "大盘（标普 500、QQQ）",
       "wind": -2,
       "points": [
-        "大型科技股份量大，它们跌，大盘就跌。",
-        "标普 500 离一年高点跌超 10%，进入[[回调]]。"
+        "标普 500 离一年高点 {{^GSPC:from_hi}}，进入[[回调]]。",
+        "跌的不只科技股：路透说银行股也跌了 2.3%。"
       ],
       "more": [
         "[[VIX]] 收在 {{^VIX:last}}，一个月涨了 {{^VIX:m1|abs}}。"
@@ -119,14 +85,150 @@
       "name": "科技股",
       "wind": -2,
       "points": [
-        "芯片和大型科技股一起跌，SMH 跌 {{SMH:d1|abs}}。",
-        "甲骨文说明 AI 需求还在，但花钱也更凶。"
+        "英伟达跌 {{NVDA:d1|abs}}，今年已跌 {{NVDA:ytd|abs}}，离一年高点 {{NVDA:from_hi}}。",
+        "甲骨文收入好于预期，路透说盘后涨 2.6%；但它的现金在大把往外流。"
       ],
       "more": [
-        "周四盘后美光财报，是本周芯片股的下一个考验。"
+        "周四盘后美光财报，是芯片股的下一个考验。"
       ]
     }
   ],
+  "arcs_title": "三条线里，今天只有 AI 芯片往前走了一步",
+  "arcs": [
+    {
+      "id": "rates",
+      "name": "利率：美联储还要加，长端降到 4.86%",
+      "now": "美联储把利率加到 4.00%–4.25%，预计明年底到 4.6%。10 年期利率 12 月 8 日还是 5.01%，今天 4.86%。",
+      "events": [
+        {
+          "date": "2026-12-09",
+          "text": "美联储加息 0.25 个百分点，12 票全赞成"
+        },
+        {
+          "date": "2026-12-10",
+          "text": "11 月物价同比涨 3.7%，标普 500 跌 2.9%"
+        },
+        {
+          "date": "2026-12-11",
+          "text": "油价大跌，10 年期利率降到 4.88%"
+        }
+      ],
+      "next": "12 月 15 日 PPI、16 日零售销售、17 日英国和欧洲央行议息；美联储下次开会是 1 月 26–27 日。",
+      "sources": [
+        {
+          "name": "美联储声明",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "name": "美联储经济预测",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"
+        },
+        {
+          "name": "美联社（周四收盘）",
+          "url": "https://www.adn.com/business-economy/2026/12/10/dow-drops-nearly-1000-points-following-latest-reminder-that-inflation-remains-too-high/",
+          "agency": "美联社"
+        },
+        {
+          "name": "美联储会议日程",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        }
+      ]
+    },
+    {
+      "id": "ai-chips",
+      "name": "AI 芯片：订单在加码，建设的钱开始紧",
+      "now": "博通、甲骨文说 AI 需求还在涨。但 Nscale 因融资没到位停工，英伟达首次提示 AI 融资风险。",
+      "events": [
+        {
+          "date": "2026-12-09",
+          "text": "Nscale 因融资没到位，开始停下西弗吉尼亚工地"
+        },
+        {
+          "date": "2026-12-09",
+          "text": "博通把 2027 财年 AI 芯片收入预期提到 1250 亿美元"
+        },
+        {
+          "date": "2026-12-14",
+          "text": "英伟达跌 3.1%，是拖累标普 500 最多的一只"
+        },
+        {
+          "date": "2026-12-14",
+          "text": "甲骨文云收入涨 80%，季度自由现金流负 244 亿美元"
+        }
+      ],
+      "next": "12 月 17 日：卢特尼克在参议院说明英伟达芯片流到中国的事；美光盘后财报，看存储芯片需求。",
+      "sources": [
+        {
+          "name": "路透（周一收盘）",
+          "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-muted-ai-111120884.html",
+          "agency": "路透"
+        },
+        {
+          "name": "甲骨文财报公告",
+          "url": "https://www.prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
+          "primary": true
+        },
+        {
+          "name": "Construction Dive（Nscale 停工）",
+          "url": "https://www.constructiondive.com/news/anthropic-data-center-provider-nscale-pauses-west-virginia-project/877153/"
+        },
+        {
+          "name": "SiliconANGLE（博通财报）",
+          "url": "https://siliconangle.com/2026/12/09/its-business-as-usual-for-broadcom-as-ai-chip-sales-surge-245-driving-another-earnings-and-revenue-beat/"
+        }
+      ]
+    },
+    {
+      "id": "mideast",
+      "name": "中东：对伊朗的仗还在打，油价却跌了",
+      "now": "美国对伊朗的战争 2 月 28 日开始，还没停。美联社说，仗虽在打，石油仍在全球流动；国际能源署说，需求可能在走弱。",
+      "events": [
+        {
+          "date": "2026-12-10",
+          "text": "众议院 213 比 208 通过决议，要求停止对伊朗作战"
+        },
+        {
+          "date": "2026-12-10",
+          "text": "艾森科特就任以色列总理，内塔尼亚胡下台"
+        },
+        {
+          "date": "2026-12-11",
+          "text": "布伦特原油跌 6%，盘中到 4 个月来最低"
+        }
+      ],
+      "next": "参议院会不会在年底前表决这份决议；美国原油（WTI）能不能待在 80 美元以下。",
+      "sources": [
+        {
+          "name": "半岛电视台、路透（众议院表决）",
+          "url": "https://aljazeera.com/news/2026/12/11/us-house-votes-again-to-end-war-on-iran-with-support-of-four-republicans",
+          "agency": "路透"
+        },
+        {
+          "name": "星条旗报（众议院表决）",
+          "url": "https://www.stripes.com/theaters/us/2026-12-10/house-passes-war-powers-resolution-23724676.html"
+        },
+        {
+          "name": "美联社（以色列新总理）",
+          "url": "https://www.adn.com/nation-world/2026/12/10/eisenkot-topples-netanyahu-to-become-israels-new-prime-minister/",
+          "agency": "美联社"
+        },
+        {
+          "name": "美联社（周五收盘）",
+          "url": "https://thebusinessjournal.com/wall-street-selloff-oil-prices-ai-stocks/",
+          "agency": "美联社"
+        }
+      ]
+    }
+  ],
+  "stories": [],
+  "tiles": {
+    "^GSPC": "早盘上涨后转跌，收在 7000 点下方。离一年高点 {{^GSPC:from_hi}}。",
+    "^NDX": "当天 {{^NDX:d1}}，芯片股领跌。离一年高点 {{^NDX:from_hi}}。",
+    "^TNX": "财政部的数，比上周五只低 0.02。和 2 年期差 0.14，一周前差 0.22。",
+    "DX-Y.NYB": "贴着一年来的最高位。本周四英国、欧洲央行议息。",
+    "CL=F": "上周五大跌后小幅回稳。一个月 {{CL=F:m1}}。",
+    "GC=F": "一天 {{GC=F:d1}}，没查到可靠的原因。今年 {{GC=F:ytd}}。"
+  },
   "long_view": "标普 500 今年仍涨 {{^GSPC:ytd|abs}}，纳指 100 涨 {{^NDX:ytd|abs}}。标普 500 离高点已跌超 10%，过去这种情况之后怎样，看下面的历史对照。这一段只讲处境，不是买卖建议。",
   "history": {
     "facts": [
@@ -138,8 +240,26 @@
   "movers_note": "几乎全线下跌，只有公用事业和可选消费小涨。",
   "lesson": {
     "id": "capex",
-    "title": "AI 的钱从哪来、到哪去",
-    "intro": "建 AI 数据中心，要先花大钱买芯片、盖机房、接电，以后才靠出租算力慢慢赚回来。这笔先花出去的钱叫[[资本开支]]。",
+    "title": "AI 的钱从哪来：看甲骨文这一季的账",
+    "intro": "建 AI 数据中心，要先花大钱买芯片、盖机房、接电，以后才靠出租算力慢慢赚回来。这笔先花的钱叫[[资本开支]]。花的比赚的多，差额就得借钱或发股票。",
+    "steps": [
+      {
+        "when": "12 月 9 日",
+        "text": "Nscale 开始停下西弗吉尼亚的数据中心工地：融资没到位。"
+      },
+      {
+        "when": "12 月 14 日收盘后",
+        "text": "甲骨文：这一季经营赚回 64 亿美元现金，建设花掉 308 亿。"
+      },
+      {
+        "when": "同一份财报",
+        "text": "差额靠融资：这一季发股票和债券，共融 200 亿美元。"
+      },
+      {
+        "when": "同一份财报",
+        "text": "[[未交付合同]] 6380 亿美元，比上季度少约 4%。"
+      }
+    ],
     "figure": [
       {
         "title": "甲骨文这个季度（亿美元）",
@@ -158,8 +278,25 @@
         "note": "花的是赚的近 5 倍"
       }
     ],
-    "more": "钱不够，公司就借债或发新股。甲骨文这个季度融了 200 亿美元。Nscale 这样的小公司钱接不上，只能停工。所以市场既看 AI 需求，也看钱够不够。",
-    "takeaway": "AI 是先花钱、后赚钱的生意，看需求也要看钱包。"
+    "more": "赚的减去花的，叫[[自由现金流]]，甲骨文这一季是负 244 亿美元，同时融到了 200 亿美元；Nscale 的融资还没到位，只好先停工，说等明年一季度钱到位再复工。所以看 AI，既看订单，也看钱从哪来。",
+    "fair": "先花钱不等于坏事。甲骨文云收入涨 80%；公司说到 2030 财年的投入钱已备齐（不含旧债再融资），下半财年自由现金流预计只负 50 亿。公司的看法是，这些负数是投资。但未交付合同低于分析师预期，债务已接近 1350 亿美元。",
+    "question": "你持有的公司里，哪几家花在 AI 上的钱比赚来的现金还多？你愿意等它们几年？",
+    "takeaway": "AI 是先花钱、后赚钱的生意，看订单也要看钱包。",
+    "sources": [
+      {
+        "name": "甲骨文财报公告",
+        "url": "https://www.prnewswire.com/news-releases/oracle-announces-strong-q2-results-beating-revenue-guidance-by-nearly-1-billion-302966986.html",
+        "primary": true
+      },
+      {
+        "name": "CNBC（甲骨文财报）",
+        "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html"
+      },
+      {
+        "name": "Construction Dive（Nscale 停工）",
+        "url": "https://www.constructiondive.com/news/anthropic-data-center-provider-nscale-pauses-west-virginia-project/877153/"
+      }
+    ]
   },
   "calendar": [
     {
@@ -187,24 +324,36 @@
       "why": "美光是存储芯片龙头，AI 需求的温度计。"
     },
     {
+      "date": "2026-12-17",
+      "time": "时间未定",
+      "title": "卢特尼克参议院作证",
+      "why": "商务部长说明英伟达先进芯片为什么流到了中国。"
+    },
+    {
+      "date": "2026-12-17",
+      "time": "时间未定",
+      "title": "日本央行议息",
+      "why": "东京时间 18 日公布，美东大约是 17 日夜里。市场预期加息 0.25 个百分点。"
+    },
+    {
       "date": "2026-12-18",
       "time": "10:00",
       "title": "密歇根消费者信心",
       "why": "老百姓对经济的感觉。预期与上月持平。"
     }
   ],
-  "watch": [
+  "take": [
     {
-      "title": "AI 建设：需求还在，钱吃紧",
-      "pro": "甲骨文云收入涨 80%，说明租算力的需求没有减少。",
-      "con": "建设烧钱很快，Nscale 已经因为缺钱停工。",
-      "next": "周四美光财报，看存储芯片需求有没有变。"
+      "label": "一个顺序",
+      "text": "科技股大跌，先看 10 年期利率动没动；没动，就去查 AI 的钱。"
     },
     {
-      "title": "英伟达的出口管制风波",
-      "pro": "季度报告已经补交，公司说过去的财务数字没出错。",
-      "con": "政府对芯片流向的调查还没结束，结果不知道。",
-      "next": "周四商务部长在参议院怎么说。"
+      "label": "一个对照",
+      "text": "甲骨文融到了钱，自由现金流负 244 亿照样扩建；Nscale 融资没到位，先停了工。"
+    },
+    {
+      "label": "一个检验日期",
+      "text": "12 月 17 日美光财报和卢特尼克作证，看利率不动时芯片股怎么走。"
     }
   ],
   "judgments": {
@@ -224,14 +373,6 @@
       "def": "政府限制某些商品卖给特定国家，比如先进 AI 芯片不许卖给中国。"
     },
     {
-      "term": "自由现金流",
-      "def": "公司经营赚来的现金，减去盖楼买设备花掉的钱，剩下的部分。"
-    },
-    {
-      "term": "未交付合同",
-      "def": "客户已经签了、但公司还没交付的服务金额，代表未来的收入。"
-    },
-    {
       "term": "回调",
       "def": "股市从最高点下跌 10% 以上。跌 20% 以上叫熊市。"
     },
@@ -244,17 +385,25 @@
       "def": "公司为了以后赚钱，现在花在机器、厂房、设备上的钱。"
     },
     {
+      "term": "自由现金流",
+      "def": "公司经营赚来的现金，减去盖楼买设备花掉的钱，剩下的部分。"
+    },
+    {
+      "term": "未交付合同",
+      "def": "客户已经签了、但公司还没交付的服务金额，代表未来的收入。"
+    },
+    {
       "term": "PPI",
       "def": "生产者物价指数，工厂卖给商家的出厂价。"
     }
   ],
-  "missing": [],
+  "missing": [
+    "当天的新闻头条没有存下来。这次重写从原稿的事和来源出发，重新查证。"
+  ],
   "verification": {
     "independent": true,
-    "checked": 46,
-    "fixed": 12,
-    "unconfirmed": [
-      "Meta 当天为什么跌得最多，没查到可靠的解释。"
-    ]
+    "checked": 70,
+    "fixed": 2,
+    "unconfirmed": []
   }
 }

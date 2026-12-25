@@ -1,109 +1,70 @@
 {
   "date": "2026-12-22",
-  "headline": "芯片股大跌，标普 500 结束四连涨",
-  "summary": "标普 500 跌 {{^GSPC:d1|abs}}，结束四连涨；纳指 100 跌 {{^NDX:d1|abs}}。芯片出口管制法案过了国会，同时英伟达的信用评级被下调。中东袭击增多，原油涨 {{CL=F:d1|abs}}。",
+  "rewritten": "2026-12-25",
+  "headline": "多数股票在涨，标普 500 为何结束四连涨？",
+  "summary": "几只芯片巨头跌得狠，分量又重，压过了多数上涨的股票。芯片为何偏在今天跌：法案周一收盘后过关、标普全球下调英伟达评级、前几天涨得多，还有对估值和利率的担心，各占多少说不清。",
   "mood_note": "VIX 回升到 {{^VIX:last}}，当天 {{^VIX:d1}}，一周仍 {{^VIX:w1}}。",
-  "stories_title": "今天最重要的两件事",
-  "tiles": {
-    "^GSPC": "跌 {{^GSPC:d1|abs}}，结束四连涨。一周仍 {{^GSPC:w1}}。",
-    "^NDX": "跌 {{^NDX:d1|abs}}，芯片股拖累。离一年高点 {{^NDX:from_hi}}。",
-    "^TNX": "财政部数据 5.02%，和周一持平，仍在 5% 以上。",
-    "DX-Y.NYB": "基本没动，离一年高点只差 {{DX-Y.NYB:from_hi|abs}}。",
-    "CL=F": "涨 {{CL=F:d1|abs}}，一周 {{CL=F:w1}}。中东袭击增多。",
-    "GC=F": "跌 {{GC=F:d1|abs}}，一周 {{GC=F:w1}}。今年 {{GC=F:ytd}}。"
-  },
-  "stories": [
-    {
-      "title": "芯片股大跌：出口管制法案过关，英伟达评级被下调",
-      "tags": [
-        { "text": "科技" },
-        { "text": "芯片股承压", "kind": "bad" },
-        { "text": "法案待签署", "kind": "warn" }
-      ],
-      "what": "众议院周一收盘后通过芯片[[出口管制]]法案，周二芯片股大跌：英伟达跌 {{NVDA:d1|abs}}，AMD 跌 {{AMD:d1|abs}}，半导体 ETF 跌 {{SMH:d1|abs}}。同一天，标普全球把英伟达的[[信用评级]]从 AA 降到 AA−，展望为负面。理由是可能违反出口管制、正在接受调查，以及管理层监督有缺陷。",
-      "chain": [
-        "国会通过法案，限制向中国卖先进芯片和设备",
-        "签署后，美国芯片公司在中国的生意更难做",
-        "标普全球又下调英伟达评级，展望负面",
-        "英伟达 {{NVDA:d1}}，纳指 100 {{^NDX:d1}}"
-      ],
-      "chart": { "symbol": "SMH", "label": "半导体 ETF 价格（美元）" },
-      "extras": [
-        {
-          "label": "多数股票在涨，指数却跌",
-          "text": "美联社说，标普 500 里多数股票周二是涨的。英伟达是拖累指数最重的一只。AI 热潮让芯片股成了市值最大的一批公司，在指数里分量重。"
-        },
-        {
-          "label": "法案还没生效",
-          "text": "法案要等特朗普签字。美联社说，签署后可能限制美国芯片业的收入增长，也可能招致中国报复，中国控制着全球大部分稀土供应。"
-        }
-      ],
-      "sources": [
-        {
-          "name": "CNBC（标普下调英伟达评级）",
-          "url": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html"
-        },
-        {
-          "name": "美联社（芯片股拖累大盘）",
-          "url": "https://www.post-gazette.com/business/personal-finance/stock-market-today-december-22-2026-COV3JFEP62NQ64E4UH4EAXZGDU/",
-          "agency": "美联社"
-        },
-        {
-          "name": "CNBC（周二收盘）",
-          "url": "https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html"
-        }
-      ]
+  "promise": "读完这一期，你会多一个本领：指数一跌，先分清是多数股票在跌，还是几只巨头在跌。",
+  "puzzle": {
+    "title": "英伟达一只股，压过了标普 500 里多数上涨的股票",
+    "lead": [
+      "美联社说，周二标普 500 里多数股票是涨的；行情表里 11 个行业也有 9 个涨。标普 500 却跌 {{^GSPC:d1|abs}}，结束四连涨。纳指 100 跌 {{^NDX:d1|abs}}，跌得更多。",
+      "美联社说，拖累最重的一只是英伟达，跌 {{NVDA:d1|abs}}。AMD 跌 {{AMD:d1|abs}}，博通跌 {{AVGO:d1|abs}}，半导体 ETF 跌 {{SMH:d1|abs}}。AI 热潮让这些公司成了华尔街最大的一批，对指数的影响也最大。",
+      "少数怎么压过多数，留到今日一课讲。这里先问：芯片股为什么偏偏在今天跌？"
+    ],
+    "explanations": [
+      {
+        "claim": "出口管制法案周一收盘后过关，周二才有反应",
+        "for": "美联社：众议院在周一收盘后通过法案，限制对华卖先进芯片和造芯片的设备。CNBC 说，芯片股周二盘前就因法案大跌。首尔、东京周二也因 AI 股承压下跌，CNBC 说韩国芯片股是在众议院表决后大跌的。",
+        "against": "参议院周末已无人反对通过，众议院过关早有迹象。法案还要特朗普签字，NBC 说周一还不清楚他签不签。"
+      },
+      {
+        "claim": "标普全球下调了英伟达的信用评级",
+        "for": "标普全球周二把英伟达的[[信用评级]]从 AA 降到 AA−，展望负面，理由是可能违反出口管制、调查还在进行，以及高管监督有缺陷。",
+        "against": "按 CNBC 的盘中记录，评级消息中午才出，开盘时纳斯达克综合指数已跌 1.2%。AMD 没被降级，跌得比英伟达还多。"
+      },
+      {
+        "claim": "芯片股前几天涨得多，估值和利率也让人担心",
+        "for": "CNBC 说，芯片股是在近来大涨之后走低；半导体 ETF 一周仍涨 {{SMH:w1|abs}}。CNBC 还说，对 AI 估值和利率可能更高的担心，是四连涨之后的主要阻力。",
+        "against": "“涨多了”谁都能事后说，解释不了为什么偏是今天。三种解释各占多少，说不清。"
+      }
+    ],
+    "slogan": "指数跌了，先数谁在跌",
+    "quiz": {
+      "question": "英伟达一天跌近 17%，那天美国股票多数涨还是跌？",
+      "setup": "2025 年 1 月 27 日，一家中国公司推出便宜的 AI 模型。英伟达一天跌 16.9%，标普 500 跌 1.5%，纳斯达克综合指数跌 3.1%。先想想英伟达在指数里有多重，再猜：那天美国股票里，涨的多还是跌的多？",
+      "answer": "涨的多。美联社说，那天多数美国股票在涨，道琼斯涨 0.7%；标普 500 跌，很大程度是被英伟达拖下来的。美联社的解释：这些公司体量太大，在按大小给分量的指数里说话最响。和今天一样，几只巨头跌得够狠，多数上涨也拉不回指数。"
     },
-    {
-      "title": "中东袭击增多，原油涨 {{CL=F:d1|abs}}",
-      "tags": [
-        { "text": "油价" },
-        { "text": "物价压力", "kind": "bad" },
-        { "text": "袭击说法未经证实", "kind": "warn" }
-      ],
-      "what": "路透报道，也门胡塞武装称袭击了沙特的能源设施，伊朗革命卫队称霍尔木兹海峡有四艘油轮被炸起火。WTI 原油涨 {{CL=F:d1|abs}}，一周涨 {{CL=F:w1|abs}}。能源板块涨 {{XLE:d1|abs}}，是当天涨得最多的行业。美联社说，油价贵会推高物价，而美联储预计明年至少再加息两次。",
-      "chain": [
-        "胡塞武装称袭击沙特设施，海峡里四艘油轮起火",
-        "中东原油的运输风险上升",
-        "买家抬价，原油涨 {{CL=F:d1|abs}}",
-        "石油公司股票上涨，能源板块 {{XLE:d1}}"
-      ],
-      "chart": { "symbol": "CL=F", "label": "WTI 原油（美元/桶）" },
-      "extras": [
-        {
-          "label": "消费者信心大跌",
-          "text": "谘商会周二公布，12 月消费者信心指数从 102.4 降到 92.2。它的经济学家说，原因可能是股市下跌、美联储暗示利率更高、通胀不退、就业变弱。"
-        },
-        {
-          "label": "明天看物价",
-          "text": "11 月 [[PCE]] 物价周三公布。CNBC 说，道琼斯调查的经济学家预计它比一年前高 3.7%。"
-        }
-      ],
-      "sources": [
-        {
-          "name": "路透（油价涨超 3%）",
-          "url": "https://boereport.com/2026/12/22/oil-prices-up-more-than-3-on-escalating-middle-east-attacks/",
-          "agency": "路透"
-        },
-        {
-          "name": "谘商会公告（12 月消费者信心）",
-          "url": "https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html",
-          "primary": true
-        },
-        {
-          "name": "CNBC（利率和 PCE 预期）",
-          "url": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html"
-        }
-      ]
-    }
-  ],
+    "test": "接下来特朗普对芯片法案表态时：别的芯片股跟着大动，第一种解释更站得住；只有英伟达弱、AMD 等回稳，第二种更站得住。都没反应，第三种更像。",
+    "sources": [
+      {
+        "name": "美联社（芯片股拖累大盘、多数股票上涨）",
+        "url": "https://www.post-gazette.com/business/personal-finance/stock-market-today-december-22-2026-COV3JFEP62NQ64E4UH4EAXZGDU/",
+        "agency": "美联社"
+      },
+      {
+        "name": "CNBC（周二盘中、评级下调、收盘）",
+        "url": "https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html"
+      },
+      {
+        "name": "NBC 新闻（法案内容、特朗普签不签）",
+        "url": "https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847"
+      },
+      {
+        "name": "美联社（2025 年 1 月 27 日英伟达大跌）",
+        "url": "https://www.pbs.org/newshour/economy/tech-stocks-tank-as-chinese-ai-competitor-makes-its-debut",
+        "agency": "美联社"
+      }
+    ]
+  },
+  "you_title": "你的标普 500 和 QQQ，跟着最大的几只股票走",
   "impact": [
     {
       "name": "大盘（标普 500、QQQ）",
       "wind": -1,
       "points": [
-        "芯片股拖累指数，多数股票其实在涨。",
-        "油价涨、利率在 5% 以上，物价和利率的压力还在。"
+        "多数股票在涨，指数被芯片巨头拖跌 {{^GSPC:d1|abs}}。",
+        "原油涨、10 年期在 5% 以上，物价和利率的压力还在。"
       ],
       "more": [
         "离一年高点，标普 500 仍 {{^GSPC:from_hi}}，纳指 100 仍 {{^NDX:from_hi}}。"
@@ -113,7 +74,7 @@
       "name": "科技股",
       "wind": -2,
       "points": [
-        "出口管制法案限制对华卖芯片，英伟达评级被下调。",
+        "芯片管制法案等签字，英伟达信用评级被下调。",
         "半导体 ETF 当天 {{SMH:d1}}，一周仍 {{SMH:w1}}。"
       ],
       "more": [
@@ -121,37 +82,209 @@
       ]
     }
   ],
-  "long_view": "标普 500 跌 {{^GSPC:d1|abs}}，一周仍涨 {{^GSPC:w1|abs}}。我们的看法：芯片股这次的压力来自法案和调查，标普全球说英伟达的基本面仍强。大盘接下来看周三的物价。这里只讲处境，不是买卖建议。",
+  "arcs_title": "芯片法案过关后芯片股大跌，中东袭击推高油价",
+  "arcs": [
+    {
+      "id": "rates",
+      "name": "利率：10 年期守在 5%，等 11 月 PCE",
+      "now": "美联储利率 4.00%–4.25%，1 月 26–27 日再开会。CNBC 引芝商所：1 月加息 0.25 个百分点的概率 85%。",
+      "events": [
+        {
+          "date": "2026-12-09",
+          "text": "美联储加息 0.25 个百分点，12 票全赞成"
+        },
+        {
+          "date": "2026-12-21",
+          "text": "财政部数据：10 年期 5.02%，2 年期 4.86%"
+        },
+        {
+          "date": "2026-12-22",
+          "text": "消费者信心从 102.4 跌到 92.2，低于预期"
+        }
+      ],
+      "next": "12 月 23 日 11 月 [[PCE]]，道琼斯调查的经济学家预计比一年前高 3.7%；1 月 26–27 日美联储开会。",
+      "sources": [
+        {
+          "name": "美联储声明",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "name": "美联储会议日程",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        },
+        {
+          "name": "CNBC（利率、PCE 预期、加息概率）",
+          "url": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html"
+        },
+        {
+          "name": "谘商会公告（12 月消费者信心）",
+          "url": "https://www.prnewswire.com/news-releases/us-consumer-confidence-retreated-in-december-302973651.html",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "ai-chips",
+      "name": "AI 芯片：法案等签字，英伟达评级被降",
+      "now": "法案限制对华卖先进 AI 芯片和造芯片的设备，要求芯片能定位，已交特朗普；NBC 说还不清楚他签不签。",
+      "events": [
+        {
+          "date": "2026-12-20",
+          "text": "参议院无人反对，通过芯片出口管制法案"
+        },
+        {
+          "date": "2026-12-21",
+          "text": "众议院收盘后 331 比 0 通过"
+        },
+        {
+          "date": "2026-12-22",
+          "text": "英伟达跌 4.6%，评级下调前已在跌；中午标普全球下调英伟达评级"
+        }
+      ],
+      "next": "特朗普签不签；标普全球说，调查若显示英伟达的生意受了实质损害，评级还可能再降。",
+      "sources": [
+        {
+          "name": "美联社（众议院通过法案、法案内容）",
+          "url": "https://www.wsls.com/business/2026/12/21/house-passes-bill-to-tighten-ai-export-controls-in-aftermath-of-nvidia-hearings/",
+          "agency": "美联社"
+        },
+        {
+          "name": "NBC 新闻（法案内容、特朗普签不签）",
+          "url": "https://www.nbcnews.com/business/economy/house-passes-ai-chip-export-limits-trump-nvidia-rcna615847"
+        },
+        {
+          "name": "CNBC（标普全球下调英伟达评级）",
+          "url": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html"
+        },
+        {
+          "name": "美联社（众议院在收盘后表决、芯片股下跌）",
+          "url": "https://www.post-gazette.com/business/personal-finance/stock-market-today-december-22-2026-COV3JFEP62NQ64E4UH4EAXZGDU/",
+          "agency": "美联社"
+        }
+      ]
+    },
+    {
+      "id": "mideast",
+      "name": "中东：袭击又起，美国原油涨回 84 美元",
+      "now": "路透：胡塞武装称袭击了沙特能源设施，伊朗革命卫队称霍尔木兹海峡四艘油轮被炸起火，都是单方说法。",
+      "events": [
+        {
+          "date": "2026-12-20",
+          "text": "英国海事机构：沙特吉赞油码头一艘油轮被击中"
+        },
+        {
+          "date": "2026-12-22",
+          "text": "胡塞、伊朗革命卫队称有新袭击；原油涨 3.2%"
+        }
+      ],
+      "next": "12 月 23 日 10:30 美国原油库存；袭击会不会继续；油价会不会推高物价。",
+      "sources": [
+        {
+          "name": "路透（油价涨超 3%、袭击）",
+          "url": "https://boereport.com/2026/12/22/oil-prices-up-more-than-3-on-escalating-middle-east-attacks/",
+          "agency": "路透"
+        },
+        {
+          "name": "美联社（油价推高物价）",
+          "url": "https://www.post-gazette.com/business/personal-finance/stock-market-today-december-22-2026-COV3JFEP62NQ64E4UH4EAXZGDU/",
+          "agency": "美联社"
+        }
+      ]
+    }
+  ],
+  "stories": [],
+  "tiles": {
+    "^GSPC": "跌 {{^GSPC:d1|abs}}，结束四连涨。一周仍 {{^GSPC:w1}}。",
+    "^NDX": "跌 {{^NDX:d1|abs}}，芯片股拖累。离一年高点 {{^NDX:from_hi}}。",
+    "^TNX": "财政部数据 5.02%，和周一持平，仍在 5% 以上。",
+    "DX-Y.NYB": "基本没动，离一年高点只差 {{DX-Y.NYB:from_hi|abs}}。",
+    "CL=F": "涨 {{CL=F:d1|abs}}，一周 {{CL=F:w1}}。中东又有袭击。",
+    "GC=F": "跌 {{GC=F:d1|abs}}，一周 {{GC=F:w1}}。今年 {{GC=F:ytd}}。"
+  },
+  "long_view": "标普 500 跌 {{^GSPC:d1|abs}}，一周仍涨 {{^GSPC:w1|abs}}。这次是少数芯片巨头在跌，不是多数股票在跌；芯片的压力可能来自法案、调查，也可能只是涨多了，周三还要看物价。这里只讲处境，不是买卖建议。",
   "history": {
-    "facts": ["ndx_drawdown"],
-    "note": "纳指跌到这个程度之后，上涨的机会和平时差不多。样本只有几十次，不能当规律。"
+    "facts": [
+      "ndx_drawdown"
+    ],
+    "note": "纳指跌到这个程度之后，一个月后略好于平时，一年后上涨的机会差不多；近一半跌得更深。样本只有几十次，不能当规律。"
   },
   "movers_note": "能源涨 {{XLE:d1|abs}}，涨得最多；科技跌 {{XLK:d1|abs}}，跌得最多。",
   "lesson": {
     "id": "index-weight",
     "title": "为什么多数股票涨，指数却跌？",
-    "intro": "标普 500 不是把 500 只股票的涨跌简单平均。公司市值越大，在指数里分量越重。周二多数股票在涨，但英伟达等芯片巨头跌得多，指数就跌了。",
+    "intro": "标普 500 不是 500 只股票的简单平均。公司[[市值]]越大，在指数里分量越重。几只巨头跌得狠，就能盖过几百只小涨的股票。",
+    "steps": [
+      {
+        "when": "12 月 22 日开盘",
+        "text": "假想的小林持有标普 500 基金。纳斯达克一开盘就跌 1.2%。"
+      },
+      {
+        "when": "中午",
+        "text": "标普全球下调英伟达的信用评级。"
+      },
+      {
+        "when": "收盘",
+        "text": "多数股票涨了，她的基金还是跌了约 0.4%。"
+      },
+      {
+        "when": "她查原因",
+        "text": "美联社说，拖累最重的一只是英伟达。"
+      }
+    ],
     "figure": [
       {
         "title": "12 月 22 日，行情表里的 11 个行业",
         "rows": [
-          { "label": "涨的行业", "value": 9, "of": 11 },
-          { "label": "跌的行业", "value": 2, "of": 11 }
+          {
+            "label": "涨的行业",
+            "value": 9,
+            "of": 11
+          },
+          {
+            "label": "跌的行业",
+            "value": 2,
+            "of": 11
+          }
         ],
         "note": "跌的是科技和工业，标普 500 仍然收跌"
       },
       {
         "title": "当天涨跌幅（%）",
         "rows": [
-          { "label": "科技板块（跌）", "value": 2.28, "of": 3 },
-          { "label": "标普 500（跌）", "value": 0.42, "of": 3 },
-          { "label": "能源板块（涨）", "value": 1.49, "of": 3 }
+          {
+            "label": "科技板块（跌）",
+            "value": 2.28,
+            "of": 3
+          },
+          {
+            "label": "标普 500（跌）",
+            "value": 0.42,
+            "of": 3
+          },
+          {
+            "label": "能源板块（涨）",
+            "value": 1.49,
+            "of": 3
+          }
         ],
         "note": "科技板块分量重，它一跌就盖过了别的行业"
       }
     ],
-    "more": "市值大的公司一动，指数就跟着动。AI 热潮让芯片和大型科技公司成了最大的一批，这些公司一动，标普 500 和 QQQ 就会被明显带着走，周二就是这样。",
-    "takeaway": "指数看的是大公司，几只巨头一跌，多数股票涨也拉不回来。"
+    "more": "指数按大小给分量。AI 热潮让芯片和大科技公司成了最大的一批，它们一动，标普 500 和 QQQ 就跟着动。QQQ 里这些公司分量更重，所以纳指 100 跌得比标普 500 多。",
+    "fair": "公平地说，按市值给分量有它的道理：公司越大，在经济里分量也越大，买指数就是按这个比例持有。几只巨头左右指数，也是它们这几年带着指数涨的原因。",
+    "question": "你的基金里，最大的五只股票占多少？它们一天跌 5%，你能接受吗？",
+    "takeaway": "指数看的是大公司：先数谁在跌，再问为什么跌。",
+    "sources": [
+      {
+        "name": "美联社（多数股票上涨、英伟达拖累最重）",
+        "url": "https://www.post-gazette.com/business/personal-finance/stock-market-today-december-22-2026-COV3JFEP62NQ64E4UH4EAXZGDU/",
+        "agency": "美联社"
+      },
+      {
+        "name": "CNBC（开盘时纳斯达克跌 1.2%、评级下调时间）",
+        "url": "https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html"
+      }
+    ]
   },
   "calendar": [
     {
@@ -179,24 +312,28 @@
       "why": "纽交所和纳斯达克都不开门。"
     }
   ],
-  "watch": [
+  "take": [
     {
-      "title": "芯片股能不能稳住",
-      "pro": "标普全球说英伟达的基本面仍强；半导体 ETF 一周仍涨 {{SMH:w1|abs}}。",
-      "con": "法案等特朗普签字；英伟达评级展望负面，还可能再降。",
-      "next": "特朗普签不签出口管制法案。"
+      "label": "一个动作",
+      "text": "指数跌了，先看多数股票和几只巨头是不是一个方向。"
     },
     {
-      "title": "油价会不会推高物价",
-      "pro": "谘商会说，汽油降价可能减轻了一些消费者的负担。",
-      "con": "原油一周涨 {{CL=F:w1|abs}}；中东的袭击还在增多。",
-      "next": "12 月 23 日的 11 月 PCE 物价。"
+      "label": "一个提醒",
+      "text": "芯片下跌有法案、评级、涨多了等几个原因，CNBC 还提到估值和利率的担心，各占多少说不清。"
+    },
+    {
+      "label": "一个检验",
+      "text": "特朗普对芯片法案表态时，看别的芯片股跟不跟英伟达一起动。"
     }
   ],
   "judgments": {
     "new": [
-      { "text": "12 月 31 日收盘，半导体 ETF（SMH）高于 12 月 22 日的 443.85 美元。" },
-      { "text": "12 月 31 日收盘，WTI 原油不低于 12 月 22 日的 84.53 美元。" }
+      {
+        "text": "12 月 31 日收盘，半导体 ETF（SMH）高于 12 月 22 日的 443.85 美元。"
+      },
+      {
+        "text": "12 月 31 日收盘，WTI 原油不低于 12 月 22 日的 84.53 美元。"
+      }
     ],
     "reviews": [
       {
@@ -207,17 +344,45 @@
     ]
   },
   "glossary": [
-    { "term": "出口管制", "def": "政府限制某些商品卖给特定国家。比如有些 AI 芯片要先拿许可，才能卖给中国。" },
-    { "term": "信用评级", "def": "评级公司给借钱的人打分，分越高越不容易赖账，借钱的利息也越低。" },
-    { "term": "PCE", "def": "个人消费支出物价指数，美联储最看重的通胀数据。" }
+    {
+      "term": "信用评级",
+      "def": "评级公司给借钱的人打分，分越高越不容易赖账，借钱的利息也越低。"
+    },
+    {
+      "term": "PCE",
+      "def": "个人消费支出物价指数，美联储最看重的通胀数据。"
+    },
+    {
+      "term": "市值",
+      "def": "股价乘以股票总数，就是市场给一家公司标的总价。"
+    }
   ],
   "missing": [
-    "经济日历和财报日历（12 月 23 日到 29 日）没拿到，日历里的条目是另外查的"
+    "经济日历和财报日历（12 月 23 日到 29 日）没拿到，日历里的条目是另外查的",
+    "当天的新闻头条没有存下来。这次重写从原稿的事和来源出发，重新查证。"
+  ],
+  "corrections": [
+    {
+      "date": "2026-12-25",
+      "text": "原稿把标普全球下调英伟达评级写成英伟达当天下跌的一环。其实评级消息中午才出，英伟达在那之前已经在跌。"
+    },
+    {
+      "date": "2026-12-25",
+      "text": "原稿说芯片股的压力来自法案和调查。来源还提到芯片股前几天涨得多、对 AI 估值和利率的担心，各占多少说不清。"
+    },
+    {
+      "date": "2026-12-25",
+      "text": "原稿说纳指跌到这个程度后上涨的机会和平时差不多。其实一个月后略好于平时，一年后上涨的机会和平时差不多。"
+    },
+    {
+      "date": "2026-12-25",
+      "text": "体温表的 10 年期美债利率，原来用 Yahoo 的数：5.01%，当天变动 0 个基点。现在和正文统一用财政部的数：5.02%，当天变动 0 个基点。"
+    }
   ],
   "verification": {
     "independent": true,
-    "checked": 42,
-    "fixed": 6,
+    "checked": 64,
+    "fixed": 1,
     "unconfirmed": []
   }
 }

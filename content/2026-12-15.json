@@ -1,122 +1,151 @@
 {
   "date": "2026-12-15",
-  "headline": "标普 500 再跌 1.3%，11 个行业全部下跌",
-  "summary": "标普 500 跌 {{^GSPC:d1|abs}}，纳指 100 跌 {{^NDX:d1|abs}}，道指今年的涨幅跌没了。英伟达股价比高点少了一半，甲骨文大涨也没能带动大盘。",
+  "rewritten": "2026-12-25",
+  "headline": "标普 500 再跌 1.3%，核心 PPI 超预期，利率反降",
+  "summary": "传到 PCE 的物价并不热，债市没当回事。股市跌，美联社说是担心 AI、通胀和加息。英伟达跌 {{NVDA:d1|abs}}，雅虎财经说是国会审查、内控和 AI 担心；路透另报它停发部分对华芯片。",
   "mood_note": "VIX 收在 {{^VIX:last}}，一周涨了 {{^VIX:w1|abs}}。大家愿意花更多钱买“下跌保险”。",
-  "stories_title": "今天最重要的三件事",
-  "tiles": {
-    "^GSPC": "一周 {{^GSPC:w1}}，离一年高点 {{^GSPC:from_hi}}。今年只剩小幅上涨。",
-    "^NDX": "当天跌得比标普 500 少，但离一年高点 {{^NDX:from_hi}}，跌得更深。",
-    "^TNX": "小幅回落。2 年期也降到 4.67%，两者相差 0.17 个百分点。",
-    "DX-Y.NYB": "当天几乎没动，仍贴着一年来的最高位。",
-    "CL=F": "四个月来最低。市场担心用油减少，也担心供应过剩。",
-    "GC=F": "当天反弹，但一个月仍 {{GC=F:m1}}。"
+  "promise": "读完这一期，你会多一个本领：物价报告出来时，分清哪个数市场真在乎。",
+  "puzzle": {
+    "title": "核心 PPI 涨了预期的两倍，债市几乎没当回事",
+    "lead": [
+      "早上 8:30 公布 11 月 [[PPI]]：总的降 0.1%，和预期一样；年涨幅 5.7%，低于预期的 6%。超预期的是[[核心 PPI]]：CNBC 报，去掉食品和能源后涨 0.4%，是预期 0.2% 的两倍。按常理，通胀更热，2 年期利率该往上走。",
+      "财政部的数：2 年期利率从前一天的 4.72% 降到 4.67%；10 年期从 4.86% 降到 4.84%，几乎没动。Mortgage News Daily 的盘中记录说，报告公布时债市没什么反应，开盘后跟着股市走。",
+      "股市这边，标普 500 跌 {{^GSPC:d1|abs}}，11 个行业全跌。债市不怕，股市怕，这一天两个市场像在看两份不同的报告。"
+    ],
+    "gap": {
+      "label": "11 月核心 PPI（CNBC 口径），比上个月涨多少",
+      "expected": 0.2,
+      "actual": 0.4,
+      "unit": "%"
+    },
+    "explanations": [
+      {
+        "claim": "这份 PPI 传到 PCE 的部分并不热",
+        "for": "美联储的 2% 目标看的是 [[PCE]]。Mortgage News Daily 算，这份 PPI 只让核心 PCE 多涨约 0.05%。它还说，算上旧数的下修，核心 PPI 年涨幅比上月公布时低 0.1。",
+        "against": "CNBC 引花旗的估计：11 月核心 PCE 年涨幅仍会从 3.3% 升到 3.4%，离 2% 越来越远。"
+      },
+      {
+        "claim": "股市在跌，钱很可能躲进了国债",
+        "for": "Mortgage News Daily 上午说，开盘后股票下跌，债券跟着股票走。收盘时 11 个行业全跌，2 年期利率降了 0.05。",
+        "against": "这是我们根据盘中记录的推断，没有来源直接这么说。10 年期只降了 0.02，几乎没动，真有大笔钱躲进国债，它也该降得更多。"
+      },
+      {
+        "claim": "油价和总物价在降，通胀可能见顶",
+        "for": "11 月 PPI 年涨幅 5.7%，低于预期的 6%；汽油大跌，把总 PPI 拉成下降。CNBC 引 Nationwide 经济学家的话：这一轮通胀的高峰可能已经过去。",
+        "against": "同一位经济学家也说，今年能源涨价的影响很可能拖到 2027 年。核心 PPI 还在涨 0.4%。CNBC 说，美联储上周加息后，官员们预计 2027 年至少再加两次，不像通胀已经见顶。"
+      }
+    ],
+    "slogan": "先问哪把尺，再问热不热",
+    "quiz": {
+      "question": "总物价涨得吓人，2 年期利率会涨吗？",
+      "setup": "2022 年 4 月 12 日公布 3 月 CPI：全部物价比一年前涨 8.5%，一个月就涨 1.2%，一半多来自汽油（一个月涨 18.3%）。去掉食品和能源的核心 CPI 涨 0.3%，2 月是 0.5%。你猜那天 2 年期美债利率涨还是跌？",
+      "answer": "跌了，从 2.50% 降到 2.39%；10 年期也从 2.79% 降到 2.72%。总数吓人，主要是汽油；核心 CPI 比上个月涨得慢。我们的推断：市场很可能看的是核心这把尺。先问是哪个指数、去没去掉油价，答案就不难猜。"
+    },
+    "test": "12 月 16 日零售销售后：股市反弹而 2 年期利率涨回 4.72% 以上，第二种解释更站得住。1 月 14 日下一份 PPI，看传到 PCE 的部分会不会变热。",
+    "sources": [
+      {
+        "name": "CNBC（PPI 和预期）",
+        "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"
+      },
+      {
+        "name": "Mortgage News Daily（周二上午）",
+        "url": "https://www.mortgagenewsdaily.com/markets/mbs-morning-12152026"
+      },
+      {
+        "name": "劳工统计局 CPI 公告（2022 年 4 月 12 日）",
+        "url": "https://www.bls.gov/news.release/archives/cpi_04122022.htm"
+      },
+      {
+        "name": "财政部国债利率（2022 年）",
+        "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2022/all?type=daily_treasury_yield_curve&field_tdr_date_value=2022&page&_format=csv"
+      }
+    ]
   },
-  "stories": [
+  "you_title": "压着大盘的不只是科技股：AI、加息，还有油价拖累能源股",
+  "impact": [
     {
-      "title": "股市普跌，道指抹掉今年涨幅",
-      "tags": [
-        { "text": "大盘" },
-        { "text": "核心物价高于预期", "kind": "bad" }
+      "name": "大盘（标普 500、QQQ）",
+      "wind": -2,
+      "points": [
+        "八成多的股票收跌，11 个行业全跌，买整个大盘也躲不开。",
+        "路透：市场估计 1 月加息的概率 82.7%，一周前约 67%。"
       ],
-      "what": "周二股市高开，随后转跌，标普 500 超过八成的股票下跌。美联社归因于对 AI 盈利、通胀和利率的担心。早上公布的 11 月 [[PPI]] 环比降 0.1%，主要靠汽油大跌；去掉食品和能源的[[核心物价]]涨 0.4%，高于预期的 0.2%。美联社说，市场预计美联储明年还要加息好几次，1 月就可能有一次。",
-      "chain": [
-        "核心出厂价涨得比预期快，通胀还没压住",
-        "一周来，市场估计的 1 月加息概率从约 67% 升到约 83%",
-        "担心高利率让贷款违约变多，银行股下跌",
-        "另一边，油价跌到四个月最低，能源股也跌",
-        "标普 500 跌 {{^GSPC:d1|abs}}，道指跌 {{^DJI:d1|abs}}"
+      "more": [
+        "油价跌到 8 月以来最低，物价少一分压力；能源股跌得最多。"
+      ]
+    },
+    {
+      "name": "科技股",
+      "wind": -2,
+      "points": [
+        "英伟达跌 {{NVDA:d1|abs}}，离一年高点 {{NVDA:from_hi}}，份量大，拖累指数。",
+        "甲骨文涨 {{ORCL:d1|abs}}；芯片股指数早盘涨 2.7%，收盘反跌 0.5%。"
       ],
-      "chart": { "symbol": "^GSPC", "label": "标普 500" },
-      "extras": [
+      "more": [
+        "周四盘后美光财报，是芯片股的下一个考验。"
+      ]
+    }
+  ],
+  "arcs_title": "三条线都往前走了一步：加息更近，芯片更乱，油价更低",
+  "arcs": [
+    {
+      "id": "rates",
+      "name": "利率：1 月再加息的概率升到八成",
+      "now": "美联储利率 4.00%–4.25%，下次开会是 1 月 26–27 日。11 月核心 PPI 涨 0.4%，超预期；2 年期利率反降到 4.67%。",
+      "events": [
         {
-          "label": "对不上的地方",
-          "text": "物价数据公布后，股市还是高开的。到收盘，2 年期国债利率从前一天的 4.72% 降到 4.67%，10 年期也降了，不像是更怕加息的样子。我们的推断：加息担忧只能解释一部分，其余原因不明。"
+          "date": "2026-12-09",
+          "text": "美联储加息 0.25 个百分点，12 票全赞成"
         },
         {
-          "label": "为什么和你有关",
-          "text": "今天标普 500 跌得比纳指 100 多，压力不只在科技股。银行、能源、医疗都在跌，买整个大盘也躲不开。"
+          "date": "2026-12-10",
+          "text": "11 月物价同比涨 3.7%，标普 500 跌 2.9%"
+        },
+        {
+          "date": "2026-12-15",
+          "text": "11 月核心 PPI 涨 0.4%，是预期的两倍"
         }
       ],
+      "next": "12 月 16 日零售销售；17 日英国、欧洲央行议息；1 月 26–27 日美联储开会。",
       "sources": [
         {
-          "name": "美联社（周二收盘）",
-          "url": "https://www.marshallindependent.com/news/national-news-apwire/2026/12/stocks-fall-again-on-wall-street-as-big-tech-remains-unsteady",
-          "agency": "美联社"
+          "name": "美联储声明",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+        },
+        {
+          "name": "美联储会议日程",
+          "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+        },
+        {
+          "name": "CNBC（PPI 和 CPI）",
+          "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"
         },
         {
           "name": "路透（周二收盘）",
           "url": "https://www.thestandard.com.hk/finance/article/351505/Oracle-jumps-but-US-stocks-close-down-as-energy-shares-weigh",
           "agency": "路透"
-        },
-        {
-          "name": "CNBC（PPI 和预期）",
-          "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"
-        },
-        {
-          "name": "劳工统计局 PPI 公告",
-          "url": "https://www.bls.gov/news.release/ppi.nr0.htm"
-        }
-      ],
-      "lesson": "inflation"
-    },
-    {
-      "title": "英伟达据报暂停向中国发部分芯片，股价再跌",
-      "tags": [
-        { "text": "科技" },
-        { "text": "公司自身的问题", "kind": "bad" },
-        { "text": "停发消息未证实", "kind": "warn" }
-      ],
-      "what": "路透周二独家报道，英伟达暂停向中国发几款 AI 芯片，包括 L20、RTX Pro 5000 和 RTX Pro 6000D。这些芯片本来符合美国的[[出口管制]]规定，可以卖。总部在中国内地和香港的客户，上个季度给英伟达带来 110.5 亿美元收入。当天股价跌 {{NVDA:d1|abs}}，是 2025 年 5 月以来最低的收盘价。",
-      "chain": [
-        "英伟达的中国生意正受美国国会审查",
-        "路透报道：连合规的芯片也暂停发货",
-        "我们的推断：投资者对它的疑问又多一个",
-        "英伟达收 {{NVDA:last}} 美元，离一年高点 {{NVDA:from_hi}}"
-      ],
-      "chart": { "symbol": "NVDA", "label": "英伟达股价（美元）" },
-      "extras": [
-        {
-          "label": "哪些还没证实",
-          "text": "停发的消息来自路透的两位匿名知情人士。他们没说原因，也没说停多久。英伟达没有立即回应。"
-        },
-        {
-          "label": "下跌的原因",
-          "text": "雅虎财经说是几件事叠加：国会审查、内部控制、对 AI 的担心，没有说是哪一件触发的。芯片股整体小跌（SMH 跌 {{SMH:d1|abs}}），博通和 AMD 上涨，英伟达跌得比它们多。"
-        }
-      ],
-      "sources": [
-        {
-          "name": "路透（停发芯片）",
-          "url": "https://finance.yahoo.com/technology/ai/articles/exclusive-nvidia-halts-china-shipments-050918960.html",
-          "agency": "路透"
-        },
-        {
-          "name": "雅虎财经（股价）",
-          "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html"
         }
       ]
     },
     {
-      "title": "甲骨文财报后涨 {{ORCL:d1|abs}}，没能带动别人",
-      "tags": [
-        { "text": "科技" },
-        { "text": "好于预期", "kind": "good" }
-      ],
-      "what": "甲骨文周一收盘后公布财报，周二股价才正式反应，是标普 500 当天涨得最多的股票。公司预计下个季度收入增长 36% 到 40%，中间值高于分析师预期。上个季度它和谷歌、Meta 等客户签了 420 亿美元的云服务新合同。但费城半导体指数早盘一度涨 2.7%，收盘反而跌 0.5%。",
-      "chain": [
-        "甲骨文的收入预期高于分析师的估计",
-        "说明大公司租 AI 算力的需求还在",
-        "但市场仍担心 AI 花的钱赚不回来、融资跟不上",
-        "甲骨文涨 {{ORCL:d1|abs}}，科技板块 XLK 仍跌 {{XLK:d1|abs}}"
-      ],
-      "chart": { "symbol": "ORCL", "label": "甲骨文股价（美元）" },
-      "extras": [
+      "id": "ai-chips",
+      "name": "AI 芯片：甲骨文大涨，英伟达据报停发中国",
+      "now": "甲骨文说 AI 算力需求还在涨，到 2030 财年的投资钱已备齐（不含旧债再融资）。英伟达离高点跌了一半，对华生意又添一个疑问。",
+      "events": [
         {
-          "label": "要留意的另一面",
-          "text": "大涨之后，甲骨文今年仍跌 {{ORCL:ytd|abs}}。上个季度它的自由现金流是负 244 亿美元，公司预计本财年下半年还是负的，约负 50 亿。"
+          "date": "2026-12-14",
+          "text": "甲骨文云收入涨 80%，季度自由现金流负 244 亿美元"
+        },
+        {
+          "date": "2026-12-15",
+          "text": "甲骨文涨 9.9%，芯片股指数却收跌 0.5%"
+        },
+        {
+          "date": "2026-12-15",
+          "text": "路透：英伟达暂停向中国发四款合规 AI 芯片"
         }
       ],
+      "next": "12 月 17 日：商务部长卢特尼克就出口管制作证；美光盘后财报，看存储芯片需求。",
       "sources": [
         {
           "name": "甲骨文财报公告",
@@ -124,64 +153,145 @@
           "primary": true
         },
         {
-          "name": "CNBC（财报和预期）",
-          "url": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html"
-        },
-        {
           "name": "路透（周二收盘）",
           "url": "https://www.thestandard.com.hk/finance/article/351505/Oracle-jumps-but-US-stocks-close-down-as-energy-shares-weigh",
           "agency": "路透"
+        },
+        {
+          "name": "路透（停发芯片）",
+          "url": "https://finance.yahoo.com/technology/ai/articles/exclusive-nvidia-halts-china-shipments-050918960.html",
+          "agency": "路透"
+        },
+        {
+          "name": "雅虎财经（英伟达股价）",
+          "url": "https://finance.yahoo.com/markets/article/nvidia-stock-falls-2-stock-hits-new-2026-low-as-headwinds-mount-162034358.html"
         }
-      ],
-      "lesson": "capex"
-    }
-  ],
-  "impact": [
-    {
-      "name": "大盘（标普 500、QQQ）",
-      "wind": -2,
-      "points": [
-        "不只科技股在跌，银行、能源、医疗这一周跌得更多。",
-        "核心物价涨得比预期快，市场预计明年还要加息。"
-      ],
-      "more": [
-        "油价一周跌 {{CL=F:w1|abs}}，有助于物价降温，这是好的一面。"
       ]
     },
     {
-      "name": "科技股",
-      "wind": -2,
-      "points": [
-        "英伟达份量大，它跌，指数就受拖累。",
-        "甲骨文说明需求还在，但没有换来普遍买入。"
+      "id": "mideast",
+      "name": "中东：仗还在打，油价跌到四个月最低",
+      "now": "美国对伊朗的战争从 2 月打到现在。路透说，对经济和用油需求的担心，压过了中东航运受到的威胁。",
+      "events": [
+        {
+          "date": "2026-12-10",
+          "text": "众议院 213 比 208 通过决议，要求停止对伊朗作战"
+        },
+        {
+          "date": "2026-12-11",
+          "text": "布伦特原油跌 6%，盘中到 4 个月来最低"
+        },
+        {
+          "date": "2026-12-15",
+          "text": "布伦特收 83.17 美元，8 月 6 日以来最低"
+        }
       ],
-      "more": [
-        "周四盘后美光财报，是芯片股的下一个考验。"
+      "next": "美国原油（WTI）能不能待在 80 美元以下；众议院的停战决议下一步怎么走。",
+      "sources": [
+        {
+          "name": "半岛电视台、路透（众议院表决）",
+          "url": "https://aljazeera.com/news/2026/12/11/us-house-votes-again-to-end-war-on-iran-with-support-of-four-republicans",
+          "agency": "路透"
+        },
+        {
+          "name": "美联社（周五收盘）",
+          "url": "https://thebusinessjournal.com/wall-street-selloff-oil-prices-ai-stocks/",
+          "agency": "美联社"
+        },
+        {
+          "name": "路透（周二油价）",
+          "url": "https://gvwire.com/2026/12/15/oil-prices-fall-to-four-month-low-as-demand-worries-outweigh-shipping-threats/",
+          "agency": "路透"
+        },
+        {
+          "name": "美联社（周二收盘）",
+          "url": "https://www.inquirer.com/business/stock-markets-ai-earnings-oil-20261215.html",
+          "agency": "美联社"
+        }
       ]
     }
   ],
+  "stories": [],
+  "tiles": {
+    "^GSPC": "一周 {{^GSPC:w1}}，离一年高点 {{^GSPC:from_hi}}。今年只剩小幅上涨。",
+    "^NDX": "当天跌得比标普 500 少，但离一年高点 {{^NDX:from_hi}}，跌得更深。",
+    "^TNX": "财政部的数 4.84%，几乎没动。2 年期降到 4.67%，两者相差 0.17。",
+    "DX-Y.NYB": "当天几乎没动，仍贴着一年来的最高位。",
+    "CL=F": "8 月初以来最低。路透说，怕用油需求变弱，也怕明年供应过剩。",
+    "GC=F": "当天反弹，但一个月仍 {{GC=F:m1}}。"
+  },
   "long_view": "标普 500 今年仍涨 {{^GSPC:ytd|abs}}，纳指 100 涨 {{^NDX:ytd|abs}}，大部分涨幅已经还回去了。两个指数都在[[回调]]里，过去这种情况之后怎样，看下面的历史对照。这一段只讲处境，不是买卖建议。",
   "history": {
-    "facts": ["ndx_drawdown", "spx_drawdown"],
+    "facts": [
+      "ndx_drawdown",
+      "spx_drawdown"
+    ],
     "note": "之后上涨的时候占多数，但标普一年后上涨的比例比平时低一些。两个指数都有过半次数继续跌得更深。次数不多，只能参考。"
   },
   "movers_note": "11 个行业全部下跌。能源和材料跌得最多，房地产几乎没动。",
   "lesson": {
     "id": "inflation",
-    "title": "同一份物价报告，为什么有涨有跌？",
+    "title": "同一份物价报告，该看哪个数？",
     "intro": "物价指数有好几个。[[CPI]] 看老百姓买东西的价格，PPI 看厂家卖出的价格。美联储定 2% 的目标，用的是另一个：[[PCE]]。",
-    "figure": [
+    "steps": [
       {
-        "title": "11 月物价比一年前涨了多少（%）",
-        "rows": [
-          { "label": "CPI（消费者）", "value": 3.7, "of": 6 },
-          { "label": "PPI（厂家）", "value": 5.7, "of": 6 }
-        ],
-        "note": "都远高于 2%"
+        "when": "早上 8:30",
+        "text": "PPI 公布，总的降 0.1%。假想的读者小周松了口气。"
+      },
+      {
+        "when": "再往下读",
+        "text": "去掉食品和能源，核心 PPI 涨 0.4%，是预期的两倍。他又紧张了。"
+      },
+      {
+        "when": "上午 10:45",
+        "text": "一家房贷网站算：传到核心 PCE 只多约 0.05%，算平常。"
+      },
+      {
+        "when": "收盘",
+        "text": "2 年期利率从 4.72% 降到 4.67%。我们推断：债市更在乎 PCE。"
       }
     ],
-    "more": "每个指数又分“总的”和“核心”。核心去掉了忽上忽下的食品和能源。11 月汽油大跌，把总的 PPI 拉成下降；去掉之后，核心还在涨。两个数要一起看。",
-    "takeaway": "看物价先问两句：是哪个指数，去掉油价了吗？"
+    "figure": [
+      {
+        "title": "11 月物价涨幅，和美联储的目标比（%）",
+        "rows": [
+          {
+            "label": "CPI（消费者）",
+            "value": 3.7,
+            "of": 6
+          },
+          {
+            "label": "PPI（厂家）",
+            "value": 5.7,
+            "of": 6
+          },
+          {
+            "label": "美联储的目标（PCE）",
+            "value": 2,
+            "of": 6
+          }
+        ],
+        "note": "CPI 和 PPI 是 11 月的实际涨幅；2% 是目标，不是实际数"
+      }
+    ],
+    "more": "每个指数又分总的和核心。核心去掉了忽上忽下的食品和能源。11 月汽油跌 15.6%，把总 PPI 拉成下降；核心 PPI 还在涨。我们的推断：债市更在乎这些数会把 PCE 推高多少。",
+    "fair": "PPI 也不是无关紧要：它是厂家的成本，以后可能转到零售价上。花旗仍估计 11 月核心 PCE 年涨幅升到 3.4%。只看一把尺子，也会看漏。",
+    "question": "你平时看到的通胀数字是哪一个？它去掉油价了吗？美联储看不看它？",
+    "takeaway": "看物价先问：哪个指数，去没去掉油价，美联储看不看它。",
+    "sources": [
+      {
+        "name": "劳工统计局 PPI 公告",
+        "url": "https://www.bls.gov/news.release/ppi.nr0.htm"
+      },
+      {
+        "name": "CNBC（PPI、CPI 和花旗的估计）",
+        "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"
+      },
+      {
+        "name": "Mortgage News Daily（周二上午）",
+        "url": "https://www.mortgagenewsdaily.com/markets/mbs-morning-12152026"
+      }
+    ]
   },
   "calendar": [
     {
@@ -193,8 +303,8 @@
     {
       "date": "2026-12-17",
       "time": "9:00",
-      "title": "商务部长参议院作证",
-      "why": "会谈到英伟达和对中国的芯片出口管制。"
+      "title": "卢特尼克参议院作证",
+      "why": "商务部长在参议院银行委员会谈出口管制，会涉及英伟达和中国。"
     },
     {
       "date": "2026-12-17",
@@ -210,9 +320,9 @@
     },
     {
       "date": "2026-12-17",
-      "time": "夜间",
+      "time": "时间未定",
       "title": "日本央行议息",
-      "why": "东京时间周五公布。预期加息 0.25 个百分点。"
+      "why": "东京时间 18 日公布，美东大约是 17 日夜里。预期加息 0.25 个百分点。"
     },
     {
       "date": "2026-12-18",
@@ -221,24 +331,28 @@
       "why": "老百姓对经济的感觉。预期与上月持平。"
     }
   ],
-  "watch": [
+  "take": [
     {
-      "title": "油价下跌：物价和经济的两面",
-      "pro": "油价跌会把物价带下来，11 月的 PPI 已经看得到。",
-      "con": "这次跌，有供应过剩的担心，也有经济变慢的担心。能源股跟着跌。",
-      "next": "周三零售销售，看老百姓花钱有没有变少。"
+      "label": "一个问题",
+      "text": "看到物价超预期，先问：是哪个指数，美联储看不看它？"
     },
     {
-      "title": "英伟达的中国生意",
-      "pro": "停发的原因和时长都还不知道，报道没说是永久停。",
-      "con": "上个季度这部分客户带来 110.5 亿美元收入，不是小数。",
-      "next": "公司会不会回应，周四商务部长怎么说。"
+      "label": "一个对照",
+      "text": "核心 PPI 是预期的两倍，2 年期利率反而降了 0.05。"
+    },
+    {
+      "label": "一个检验日期",
+      "text": "12 月 16 日零售销售后，看 2 年期利率回不回到 4.72%。"
     }
   ],
   "judgments": {
     "new": [
-      { "text": "到 12 月 18 日收盘，纳指 100 离一年高点的跌幅不超过 20%。" },
-      { "text": "标普 500 在 12 月 31 日收盘时，2026 年全年仍是上涨的。" }
+      {
+        "text": "到 12 月 18 日收盘，纳指 100 离一年高点的跌幅不超过 20%。"
+      },
+      {
+        "text": "标普 500 在 12 月 31 日收盘时，2026 年全年仍是上涨的。"
+      }
     ],
     "reviews": [
       {
@@ -249,21 +363,34 @@
     ]
   },
   "glossary": [
-    { "term": "PPI", "def": "生产者物价指数，厂家卖出商品和服务的价格。" },
-    { "term": "核心物价", "def": "去掉食品和能源后的物价，这两项的价格常常大起大落。" },
-    { "term": "出口管制", "def": "政府限制某些商品卖给特定国家，比如先进 AI 芯片不许卖给中国。" },
-    { "term": "回调", "def": "股市从最高点下跌 10% 以上。跌 20% 以上叫熊市。" },
-    { "term": "CPI", "def": "消费者物价指数，衡量日常买东西的价格涨了多少。" },
-    { "term": "PCE", "def": "个人消费支出物价指数，美联储的 2% 目标看的就是它。" }
+    {
+      "term": "PPI",
+      "def": "生产者物价指数，厂家卖出商品和服务的价格。"
+    },
+    {
+      "term": "核心 PPI",
+      "def": "去掉食品和能源的出厂价（PPI），这两项的价格常常大起大落。"
+    },
+    {
+      "term": "PCE",
+      "def": "个人消费支出物价指数，美联储的 2% 目标看的就是它。"
+    },
+    {
+      "term": "CPI",
+      "def": "消费者物价指数，衡量日常买东西的价格涨了多少。"
+    },
+    {
+      "term": "回调",
+      "def": "股市从最高点下跌 10% 以上。跌 20% 以上叫熊市。"
+    }
   ],
-  "missing": [],
+  "missing": [
+    "当天的新闻头条没有存下来。这次重写从原稿的事和来源出发，重新查证。"
+  ],
   "verification": {
     "independent": true,
-    "checked": 65,
-    "fixed": 12,
-    "unconfirmed": [
-      "英伟达暂停向中国发货，只有路透引用的两位匿名人士这么说，公司没有证实。",
-      "国债利率当天为什么下降，没查到可靠的解释。"
-    ]
+    "checked": 96,
+    "fixed": 3,
+    "unconfirmed": []
   }
 }

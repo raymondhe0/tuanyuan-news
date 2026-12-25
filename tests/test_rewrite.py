@@ -31,6 +31,12 @@ def test_locked_parts_cannot_change(content, mutate, expected):
     assert any(expected in problem for problem in rewrite.locked_changes(content, new, TODAY))
 
 
+def test_corrections_are_put_back_in_order(content):
+    added = {"date": TODAY, "text": "新的更正"}
+    messy = {**content, "corrections": [content["corrections"][0], added, *content["corrections"][2:]]}      # 插队，还丢了一条
+    assert rewrite.restore_corrections(content, messy)["corrections"] == [*content["corrections"], added]
+
+
 @pytest.fixture
 def site(tmp_path, monkeypatch, content, market):
     day = content["date"]

@@ -42,6 +42,13 @@ def locked_changes(old: dict, new: dict, today: str) -> list[str]:
     return problems
 
 
+def restore_corrections(old: dict, new: dict) -> dict:
+    """原有的更正由脚本放回去，新加的排在后面。写稿员曾把新更正插进旧更正中间（2026-12-25 真出过）。"""
+    kept = old.get("corrections", [])
+    merged = kept + [item for item in new.get("corrections", []) if item not in kept]
+    return {**new, "corrections": merged} if merged else new
+
+
 def prepare(session: str, treasury: list[dict]) -> dict:
     """存一份原稿，10 年期利率换成财政部的数，写材料。返回原稿。"""
     folder, day = ROOT / "data" / session, date.fromisoformat(session)
@@ -66,7 +73,11 @@ def rewrite(session: str, treasury: list[dict], today: str) -> list[str]:
 
     def locked() -> list[str]:
         new = run_daily.load_content(path)
-        return ["稿子不是合格的 JSON"] if new is None else locked_changes(old, new, today)
+        if new is None:
+            return ["稿子不是合格的 JSON"]
+        new = restore_corrections(old, new)
+        dump(path, new)
+        return locked_changes(old, new, today)
 
     problems = locked() or run_daily.inspect_and_fix(session) or locked()
     if problems:

@@ -413,6 +413,13 @@ def validate(content: dict, market: dict, known_judgments: set[str], taught: dic
         except ValueError:
             errors.append(f"corrections[{i}].date 要写成 YYYY-MM-DD")
 
+    if "rewritten" in content:
+        try:
+            if date.fromisoformat(str(content["rewritten"])) < date.fromisoformat(str(content.get("date"))):
+                errors.append("rewritten 不能早于这一期的日期")
+        except ValueError:
+            errors.append("rewritten 要写成 YYYY-MM-DD")
+
     check = content.get("verification")
     if not isinstance(check, dict):
         errors.append("verification：没有核对记录。先按 VERIFY.md 做独立核对，再把结果记在这里")
@@ -849,6 +856,9 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
     corrections_box = (f'<details class="fix"><summary><b>更正</b>这一期发布后改了 {len(corrections)} 处，点开看改了什么</summary><ul>' + "".join(
         f'<li><time>{html.escape(item["date"])}</time>{r(item["text"])}</li>' for item in corrections) + "</ul></details>") if corrections else ""
 
+    rewritten = (f'<p class="fine">这一期在 {html.escape(content["rewritten"])} 用新的写法重写过，只用当天已经公开的消息。'
+                 "当时留下的判断没有改。</p>") if content.get("rewritten") else ""
+
     facts = {fact["id"]: fact for fact in market.get("history", [])}
     history = content.get("history")
     history_section = f'''<section id="history">
@@ -968,6 +978,7 @@ def render_issue(content: dict, market: dict, number: int, root: str, previous: 
 
 <section class="hero" id="gist">
   {corrections_box}
+  {rewritten}
   <h1>{r(content["headline"])}</h1>
   <p>{r(content["summary"])}</p>
   {promise}

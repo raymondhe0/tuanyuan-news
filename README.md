@@ -151,6 +151,7 @@ python3 -m http.server 8787 --directory docs
 | `pipeline/history.py` | 历史对照：今天这种情况过去出现过多少次、之后怎样 |
 | `pipeline/build.py` | 检查内容文件，生成整个网站 |
 | `pipeline/run_daily.py` | 无人值守跑一期：fetch → 写稿员 → 检查员 ⇄ 写稿员改 → 两关都过才提交推送。VM 上 cron 调它 |
+| `pipeline/rewrite.py` | 把旧的一期按新版式重写：判断、课和更正不许动，也要过检查员。只在需要时手动跑 |
 | `pipeline/inspector.py` | 检查员：启动进程、收报告、判断能不能发、填核对记录 |
 | `pipeline/watchdog.py` | 漏发检查：最近一个交易日的简报出了没有 |
 | `.github/workflows/watchdog.yml` | 每个交易日晚上在 GitHub 上跑漏发检查，没出就开一个 issue |
@@ -160,6 +161,7 @@ python3 -m http.server 8787 --directory docs
 | `WRITING.md` | 给 Claude 的写作规则 |
 | `.claude/settings.json` | 无人值守时 Claude 能用哪些工具：只能跑 pipeline、读文件、写 `content/`、联网查；不能 git 提交推送 |
 | `.claude/commands/daily-brief.md` | `/daily-brief` 命令的步骤 |
+| `.claude/commands/rewrite-brief.md` | `/rewrite-brief`：写稿员重写旧的一期 |
 | `.claude/commands/fix-brief.md` | `/fix-brief`：写稿员按检查员的报告改稿 |
 | `content/<日期>.json` | 每期的内容，Claude 写，进仓库 |
 | `data/<日期>/market.json` | 每期的行情数字，进仓库，重新生成往期时要用 |

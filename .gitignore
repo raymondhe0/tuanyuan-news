@@ -6,3 +6,4 @@ data/*/headlines.json
 trial_runs/
 data/*/inspection-*.json
 data/*/blocked.json
+data/*/original.json
